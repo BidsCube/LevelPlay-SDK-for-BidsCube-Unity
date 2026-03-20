@@ -30,7 +30,7 @@ jobs:
           echo "RELEASE_VERSION=$TAG" >> "$GITHUB_ENV"
           echo "Релізна версія: $TAG"
 
-      - name: Перевірка: package.json + C# + нативні рядки = тег
+      - name: "Перевірка: package.json + C# + нативні рядки = тег"
         if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
         run: |
           set -euo pipefail
