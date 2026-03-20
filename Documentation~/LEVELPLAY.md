@@ -1,62 +1,62 @@
-# LevelPlay (IronSource) — варіант через Unity
+# LevelPlay (IronSource) — Unity path
 
-Інтеграція Bidscube в LevelPlay mediation **через Unity**: апка зібрана в Unity, LevelPlay викликає наш **Android-** або **iOS-**адаптер, адаптер спілкується з **BidscubeSDK (C#)** через мост у runtime.
+Bidscube in LevelPlay mediation **through Unity**: the app is built in Unity, LevelPlay calls our **Android** or **iOS** adapter, and the adapter talks to **BidscubeSDK (C#)** via the runtime bridge.
 
-## Як це працює
+## How it works
 
-1. У Unity-проєкт додаються: **LevelPlay SDK**, **Bidscube SDK** (цей репо) і **кастомний адаптер** (Android: AAR/Java; iOS: вихідний код у `Plugins/iOS`).
-2. При збірці під Android/iOS у апці є нативні адаптери LevelPlay (Banner, Interstitial, Rewarded Video, Native).
-3. LevelPlay викликає наш адаптер (наприклад `loadAd` / `showAd`).
-4. Адаптер викликає Unity через `UnitySendMessage("BidscubeLevelPlayBridge", "GetImageAdView", placementId)` (або інший метод).
-5. У Unity виконується **BidscubeLevelPlayBridge.cs**: він викликає `BidscubeSDK` і по колбеку викликає нативний код (Java на Android, C-функції на iOS).
-6. Нативний адаптер отримує результат (View з ADM, факт завантаження тощо) і передає його в LevelPlay через listener/delegate.
+1. The Unity project includes: **LevelPlay SDK**, **Bidscube SDK** (this repo), and the **custom adapter** (Android: AAR/Java; iOS: sources under `Plugins/iOS`).
+2. When building for Android/iOS, the app contains native LevelPlay adapters (Banner, Interstitial, Rewarded Video, Native).
+3. LevelPlay calls our adapter (e.g. `loadAd` / `showAd`).
+4. The adapter calls Unity via `UnitySendMessage("BidscubeLevelPlayBridge", "GetImageAdView", placementId)` (or another method).
+5. **BidscubeLevelPlayBridge.cs** runs in Unity: it calls `BidscubeSDK` and, in callbacks, invokes native code (Java on Android, C on iOS).
+6. The native adapter receives the result (View with ADM, load state, etc.) and passes it to LevelPlay via listener/delegate.
 
-## Поведінка по типах реклами
+## Behavior by ad type
 
-| Тип        | Виклик з адаптера в Unity        | Що робить мост / SDK                         | Що передає назад в LevelPlay                          |
-|-----------|-----------------------------------|----------------------------------------------|--------------------------------------------------------|
-| **Banner** | `GetImageAdView(placementId)`     | Завантажує креатив, повертає ADM             | Адаптер будує View з ADM → передає View у LevelPlay; AdDisplayManager/BannerViewFactory використовують зрендерений ADM |
-| **Interstitial** | `LoadInterstitialAd` → потім `ShowImageAd` | Load: прелоад; Show: `BidscubeSDK.ShowImageAd` | Overlay всередині апки на основі зрендереного ADM       |
-| **Video** | `LoadVideoAd` → потім `ShowVideoAd` | Load: завантаження VAST; Show: `BidscubeSDK.ShowVideoAd` | Рендер через IMAPlayerHandler та fullscreen container   |
-| **Native** | `GetNativeAdView(placementId)`    | Повертає JSON (title, body, icon, CTA тощо) | Адаптер сам формує native ad object для upline і передає його в LevelPlay, не View |
+| Type | Call from adapter into Unity | Bridge / SDK behavior | Passed back to LevelPlay |
+|------|------------------------------|------------------------|---------------------------|
+| **Banner** | `GetImageAdView(placementId)` | Loads creative, returns ADM | Adapter builds View from ADM → passes View to LevelPlay; AdDisplayManager/BannerViewFactory use rendered ADM |
+| **Interstitial** | `LoadInterstitialAd` then `ShowImageAd` | Load: preload; Show: `BidscubeSDK.ShowImageAd` | In-app overlay from rendered ADM |
+| **Video** | `LoadVideoAd` then `ShowVideoAd` | Load: VAST fetch; Show: `BidscubeSDK.ShowVideoAd` | Render via IMAPlayerHandler and fullscreen container |
+| **Native** | `GetNativeAdView(placementId)` | Returns JSON (title, body, icon, CTA, etc.) | Adapter builds native ad object for upline and passes to LevelPlay, not a View |
 
-## Що є в репо (варіант через Unity)
+## What is in this repo (Unity path)
 
-### Загальне
+### General
 
 - **Runtime/BidscubeSDK/LevelPlay/BidscubeLevelPlayBridge.cs**  
-  Мост C#: методи для викликів з нативного коду (`GetImageAdView`, `LoadInterstitialAd`, `ShowImageAd`, `LoadVideoAd`, `ShowVideoAd`, `GetNativeAdView`) і виклики назад у **Android (Java)** або **iOS (C)**. Є аліаси `LoadImageAd`/`LoadNativeAd` для зворотної сумісності.
+  C# bridge: methods invoked from native code (`GetImageAdView`, `LoadInterstitialAd`, `ShowImageAd`, `LoadVideoAd`, `ShowVideoAd`, `GetNativeAdView`) and callbacks into **Android (Java)** or **iOS (C)**. Aliases `LoadImageAd` / `LoadNativeAd` for backward compatibility.
 
-- **Ініціалізація**  
-  Публішер у своєму Unity-коді обов’язково викликає `BidscubeSDK.Initialize()` перед показом реклами через LevelPlay.
+- **Initialization**  
+  Publishers must call `BidscubeSDK.Initialize()` in Unity before showing ads through LevelPlay.
 
 ### Android (Unity Player)
 
 - **`Runtime/Plugins/Android/com/ironsource/adapters/custom/bidscube/`**  
-  - Міст: `BidscubeLevelPlayBridge.java` + `BidscubeLevelPlayState.java` (спільний стан placement-ів, як у нативному адаптері).  
-  - Адаптери **тільки для збірки з Unity** (викликають `UnitySendMessage` на `BidscubeLevelPlayBridge`):  
-    `BidscubeUnityCustomAdapter`, `BidscubeUnityCustomBanner`, `BidscubeUnityCustomInterstitial`, `BidscubeUnityCustomRewardedVideo` (**версія адаптера 1.0.0**).  
-  - У LevelPlay dashboard для Android Unity-проєктів вказуйте ці класи, а **не** `BidscubeCustom*` з нативного AAR (ті працюють без Unity, напряму через Java `BidscubeSDK`).  
-  - Залежності: **IronSource/LevelPlay** mediation (класи `com.ironsource.mediationsdk.*`), **bidscube-sdk** входить у цей Unity-пакет як **`bidscube-sdk-1.0.0.aar`** + автоматичне підключення Maven-залежностей при експорті Gradle (`Editor/Android/BidscubeAndroidGradlePostprocessor.cs`). Окремо тягнути `com.bidscube:bidscube-sdk` з Maven **не потрібно**. Unity `com.unity3d.player.UnityPlayer`. **minSdk ≥ 24**.  
-  - Не додавайте одночасно дубль `BidscubeLevelPlayState` з іншого артефакту (буде duplicate class). Нативний пакет `BidscubeCustom*` з Android-репо потрібен лише для **чисто нативних** апок без Unity-моста.
+  - Bridge: `BidscubeLevelPlayBridge.java` + `BidscubeLevelPlayState.java` (shared placement state, like the native adapter).  
+  - Adapters **Unity-only** (they `UnitySendMessage` to `BidscubeLevelPlayBridge`):  
+    `BidscubeUnityCustomAdapter`, `BidscubeUnityCustomBanner`, `BidscubeUnityCustomInterstitial`, `BidscubeUnityCustomRewardedVideo` (**adapter version 1.0.0**).  
+  - In the LevelPlay dashboard for Android Unity projects, use these classes, **not** `BidscubeCustom*` from the native AAR (those are for non-Unity apps using Java `BidscubeSDK` directly).  
+  - Dependencies: **IronSource/LevelPlay** mediation (`com.ironsource.mediationsdk.*`); **bidscube-sdk** is bundled in this Unity package as **`bidscube-sdk-1.0.0.aar`** plus Maven deps injected on Gradle export (`Editor/Android/BidscubeAndroidGradlePostprocessor.cs`). You do **not** need to pull `com.bidscube:bidscube-sdk` from Maven separately. Unity `com.unity3d.player.UnityPlayer`. **minSdk ≥ 24**.  
+  - Do not add a duplicate `BidscubeLevelPlayState` from another artifact (duplicate class). The native `BidscubeCustom*` package from the Android repo is only for **pure native** apps without the Unity bridge.
 
 ### iOS
 
-- **Автономність пакета:** міст і адаптери повністю у **`Runtime/Plugins/iOS/`** (джерельний Obj-C/++). Окремий CocoaPods-артефакт Bidscube для цього шляху **не потрібен**. Зовнішня залежність — лише **LevelPlay / IronSource iOS SDK** (як і для будь-якої custom network).
-- **Версія 1.0.0:** `kBidscubeLP_AdapterVersion` / `kBidscubeLP_NetworkSdkVersion` у **`BidscubeLevelPlayAdapterShared.h`** (узгоджено з Android `ADAPTER_VERSION` і Unity `Constants.SdkVersion`). Змінюйте в одному місці при релізі.
-- **BidscubeLevelPlayBridge.mm** + **BidscubeLevelPlayBridge.h** — C-експорти для C# (`DllImport`) та `BidscubeLevelPlayBridgeObjC` (`UnitySendMessage` на `BIDSCUBE_LP_UNITY_BRIDGE_GAME_OBJECT`).
-- **BidscubeLevelPlayAdapterShared.h** — константи версії, ключ `placementId`, макрос `BIDSCUBE_HAS_IRONSOURCE_LEVELPLAY`, `BidscubeLPRunOnMain`.
-- **BidscubeLevelPlay/BidscubeLevelPlayISAdapterHelpers.h** — спільні inline-хелпери для IronSource (помилки завантаження/показу, делегати).
-- **BidscubeLevelPlay/ISBidscubeCustom*.m** — адаптери LevelPlay; з IronSource у проєкті — повна реалізація, без нього — заглушки (`#if BIDSCUBE_HAS_IRONSOURCE_LEVELPLAY`). Native формат на iOS — окремий LevelPlay native API, не ці класи.
+- **Self-contained package:** bridge and adapters live under **`Runtime/Plugins/iOS/`** (Obj-C/C++ sources). No separate Bidscube CocoaPods artifact is required for this path. External dependency is only **LevelPlay / IronSource iOS SDK** (as for any custom network).
+- **Version 1.0.0:** `kBidscubeLP_AdapterVersion` / `kBidscubeLP_NetworkSdkVersion` in **`BidscubeLevelPlayAdapterShared.h`** (aligned with Android `ADAPTER_VERSION` and Unity `Constants.SdkVersion`). Change in one place per release.
+- **BidscubeLevelPlayBridge.mm** + **BidscubeLevelPlayBridge.h** — C exports for C# (`DllImport`) and `BidscubeLevelPlayBridgeObjC` (`UnitySendMessage` to `BIDSCUBE_LP_UNITY_BRIDGE_GAME_OBJECT`).
+- **BidscubeLevelPlayAdapterShared.h** — version constants, `placementId` key, `BIDSCUBE_HAS_IRONSOURCE_LEVELPLAY`, `BidscubeLPRunOnMain`.
+- **BidscubeLevelPlay/BidscubeLevelPlayISAdapterHelpers.h** — shared inline helpers for IronSource (load/show errors, delegates).
+- **BidscubeLevelPlay/ISBidscubeCustom*.m** — LevelPlay adapters; with IronSource in the project you get full implementation, without it stubs (`#if BIDSCUBE_HAS_IRONSOURCE_LEVELPLAY`). Native format on iOS uses a separate LevelPlay native API, not these classes alone.
 
-**Нативний iOS (Swift, без Unity)** — окремий репозиторій **`LevelPlay-SDK-iOS`**: модуль `LevelPlayMediationBidscubeAdapter` (CocoaPods `LevelPlayMediationBidscubeAdapter`), ті самі класи `ISBidscubeCustom*`, версія адаптера **1.0.0** у `LevelPlayMediationBidscubeAdapterManifest.swift`, `networkSDKVersion` → `BidscubeSDK.Constants.sdkVersion`.
+**Native iOS (Swift, no Unity)** — separate repo **`LevelPlay-SDK-iOS`**: module `LevelPlayMediationBidscubeAdapter` (CocoaPods `LevelPlayMediationBidscubeAdapter`), same `ISBidscubeCustom*` classes, adapter version **1.0.0** in `LevelPlayMediationBidscubeAdapterManifest.swift`, `networkSDKVersion` → `BidscubeSDK.Constants.sdkVersion`.
 
-## Кроки для публішера (Unity)
+## Steps for publishers (Unity)
 
-1. Додати в проєкт **LevelPlay SDK** і **Bidscube SDK** (цей репо або unitypackage).
-2. **Android**: Java з **`Runtime/Plugins/Android/com/ironsource/adapters/custom/bidscube/`** пакета (Unity Custom адаптери + `BidscubeLevelPlayBridge`) + вбудований **`bidscube-sdk-1.0.0.aar`**; у dashboard — класи `BidscubeUnityCustom*`. Додайте **LevelPlay (IronSource)** SDK у проєкт.
-3. **iOS**: вихідний код iOS-адаптерів і мосту вже в репо (`Runtime/Plugins/iOS/`). Під час збірки під iOS Unity додасть ці файли в Xcode-проєкт. Потрібно підключити **LevelPlay (IronSource) SDK для iOS**, щоб класи типу `ISBaseNetworkAdapter`, `ISBaseBanner` тощо були доступні.
-4. Налаштувати мережу Bidscube в LevelPlay dashboard (ключі, placement id тощо).
-5. У коді гри викликати `BidscubeSDK.Initialize()` перед показом реклами через LevelPlay.
+1. Add **LevelPlay SDK** and **Bidscube SDK** (this repo or unitypackage) to the project.
+2. **Android**: Java under **`Runtime/Plugins/Android/com/ironsource/adapters/custom/bidscube/`** (Unity custom adapters + `BidscubeLevelPlayBridge`) + bundled **`bidscube-sdk-1.0.0.aar`**; in the dashboard use `BidscubeUnityCustom*` classes. Add **LevelPlay (IronSource)** SDK to the project.
+3. **iOS**: adapter and bridge sources are already in the repo (`Runtime/Plugins/iOS/`). Unity adds them to the Xcode project on iOS build. Link **LevelPlay (IronSource) SDK for iOS** so types like `ISBaseNetworkAdapter`, `ISBaseBanner`, etc. resolve.
+4. Configure the Bidscube network in the LevelPlay dashboard (keys, placement IDs, etc.).
+5. In game code, call `BidscubeSDK.Initialize()` before showing ads through LevelPlay.
 
-Після цього при збірці під **Android** або **iOS** LevelPlay буде викликати наш адаптер, а адаптер — варіант **через Unity** (мост C# ↔ Java на Android, C# ↔ C/Obj-C на iOS, BidscubeSDK у C#).
+After that, when building for **Android** or **iOS**, LevelPlay calls our adapter, and the adapter uses the **Unity** path (C# ↔ Java on Android, C# ↔ C/Obj-C on iOS, BidscubeSDK in C#).

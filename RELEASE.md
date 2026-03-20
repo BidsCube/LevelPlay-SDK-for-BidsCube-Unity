@@ -1,21 +1,21 @@
-# Реліз `com.bidscube.sdk` (LevelPlay-SDK-Unity)
+# Releasing `com.bidscube.sdk` (LevelPlay-SDK-Unity)
 
-Після push **git-тега** `v<semver>` workflow **[`.github/workflows/release.yml`](.github/workflows/release.yml)**:
+After you push a **git tag** `v<semver>`, the workflow `.github/workflows/release.yml`:
 
-1. Перевіряє, що **однакова версія** у:
+1. Verifies the **same version** appears in:
    - `package.json` → `"version"`
    - `Runtime/BidscubeSDK/Core/Constants.cs` → `SdkVersion`, `LevelPlayAdapterVersion`
    - `Runtime/Plugins/Android/.../BidscubeUnityCustomAdapter.java` → `ADAPTER_VERSION`, `SDK_VERSION`
    - `Runtime/Plugins/iOS/BidscubeLevelPlayAdapterShared.h` → `kBidscubeLP_AdapterVersion`, `kBidscubeLP_NetworkSdkVersion`
-2. Збирає **ZIP** репозиторію без `.git` і прикріплює до **GitHub Release**.
+2. Builds a **ZIP** of the repository without `.git` and attaches it to the **GitHub Release**.
 
-Публікації в окремий registry (як pub.dev) немає — дистрибуція через **Git + UPM**.
+There is no separate registry (like pub.dev) — distribution is **Git + UPM**.
 
-## Кроки для релізу (наприклад 1.0.1)
+## Release steps (e.g. 1.0.1)
 
-1. Онови всі згадані вище поля на нову версію (наприклад `1.0.1`). За потреби перейменуй **`bidscube-sdk-1.0.0.aar`** і онови документацію (`ANDROID_BUNDLED_SDK.md`, тощо).
-2. Закоміть зміни.
-3. Створи й запуш тег:
+1. Bump all fields above to the new version (e.g. `1.0.1`). If needed, rename **`bidscube-sdk-1.0.0.aar`** and update docs (`ANDROID_BUNDLED_SDK.md`, etc.).
+2. Commit the changes.
+3. Create and push the tag:
 
    ```bash
    git tag v1.0.1
@@ -23,16 +23,16 @@
    git push origin v1.0.1
    ```
 
-4. У **Actions** перевір успіх workflow **Release (GitHub)** і відкрий **Releases** на GitHub.
+4. In **Actions**, confirm the **Release (GitHub)** workflow succeeded and open **Releases** on GitHub.
 
-## Ручна перевірка без релізу
+## Manual check without a release
 
-**Actions** → **Release (GitHub)** → **Run workflow** — виконається лише перевірка валідності `package.json` (без тега немає релізу та ZIP).
+**Actions** → **Release (GitHub)** → **Run workflow** — only validates `package.json` (no tag means no release or ZIP).
 
-## Встановлення для паблішерів
+## Install URL for publishers
 
 ```json
 "com.bidscube.sdk": "https://github.com/<org>/LevelPlay-SDK-Unity.git#v1.0.0"
 ```
 
-Заміни `<org>` і тег на свої.
+Replace `<org>` and the tag with your values.

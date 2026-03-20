@@ -2,7 +2,7 @@
 
 Version: `1.0.0`
 
-**Maintainers:** реліз через GitHub Actions і теги — див. **[RELEASE.md](RELEASE.md)** (workflow `.github/workflows/release.yml`).
+**Maintainers:** releases via GitHub Actions and tags — see `RELEASE.md` (workflow `.github/workflows/release.yml`).
 
 Standalone Unity runtime SDK for integrating `BidscubeSDK` into Unity applications. This package also contains the Unity bridge used by LevelPlay custom adapters on Android and iOS.
 
