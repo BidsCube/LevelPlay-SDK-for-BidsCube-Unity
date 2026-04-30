@@ -1,0 +1,238 @@
+#if UNITY_ANDROID && !UNITY_EDITOR
+using System;
+using System.Collections;
+using System.Reflection;
+using UnityEngine;
+
+namespace BidscubeSDK
+{
+    /// <summary>
+    /// Keeps the Java <c>com.bidscube.sdk.BidscubeSDK</c> in sync with the Unity SDK after <see cref="BidscubeSDK.Initialize(SDKConfig)"/>,
+    /// so LevelPlay Android adapters that call into Java get the same config and Activity binding.
+    /// </summary>
+    public static class BidscubeLevelPlayAndroidInterop
+    {
+        private const string SdkClass = "com.bidscube.sdk.BidscubeSDK";
+        private const string BuilderClass = "com.bidscube.sdk.config.SDKConfig$Builder";
+        private const string UnityPlayerClass = "com.unity3d.player.UnityPlayer";
+
+        /// <summary>
+        /// Calls <c>BidscubeSDK.setActivity</c> with an explicit <see cref="AndroidJNI"/> signature of
+        /// <c>(Landroid/app/Activity;)V</c> so <c>UnityPlayerGameActivity</c> is passed as a base <c>Activity</c>.
+        /// Unity's high-level <c>AndroidJavaClass.CallStatic</c> can otherwise pick
+        /// <c>(Lcom/unity3d/player/UnityPlayerGameActivity;)V</c>, which does not match Java overloads compiled for <c>Activity</c>.
+        /// </summary>
+        static void CallJavaSetActivity(AndroidJavaObject activity)
+        {
+            if (activity == null)
+                return;
+
+            IntPtr sdkClass = IntPtr.Zero;
+            try
+            {
+                sdkClass = AndroidJNI.FindClass("com/bidscube/sdk/BidscubeSDK");
+                if (sdkClass == IntPtr.Zero)
+                {
+                    Logger.Warning("[BidscubeLevelPlay] JNI: BidscubeSDK class not found.");
+                    return;
+                }
+
+                var actPtr = activity.GetRawObject();
+                if (actPtr == IntPtr.Zero)
+                    return;
+
+                var sigs = new[]
+                {
+                    "(Landroid/app/Activity;)V",
+                    "(Landroid/content/Context;)V",
+                    "(Lcom/unity3d/player/UnityPlayerActivity;)V",
+                    "(Lcom/unity3d/player/UnityPlayerGameActivity;)V"
+                };
+
+                foreach (var sig in sigs)
+                {
+                    var mid = AndroidJNI.GetStaticMethodID(sdkClass, "setActivity", sig);
+                    if (mid == IntPtr.Zero)
+                        continue;
+                    AndroidJNI.CallStaticVoidMethod(sdkClass, mid, new[] { new jvalue { l = actPtr } });
+                    return;
+                }
+
+                Logger.Warning("[BidscubeLevelPlay] JNI: no matching BidscubeSDK.setActivity overload found.");
+            }
+            catch (Exception e)
+            {
+                Logger.Warning($"[BidscubeLevelPlay] JNI setActivity failed: {e.Message}");
+            }
+            finally
+            {
+                if (sdkClass != IntPtr.Zero)
+                    AndroidJNI.DeleteLocalRef(sdkClass);
+            }
+        }
+
+        /// <summary>Call after C# <see cref="BidscubeSDK.Initialize(SDKConfig)"/> on Android device builds.</summary>
+        public static void SyncJavaBidscubeFromUnity()
+        {
+            try
+            {
+                using (var unityPlayer = new AndroidJavaClass(UnityPlayerClass))
+                {
+                    var activity = unityPlayer.GetStatic<AndroidJavaObject>("currentActivity");
+                    if (activity == null)
+                    {
+                        Logger.Warning("[BidscubeLevelPlay] currentActivity is null; skipping Java SDK init.");
+                        return;
+                    }
+
+                    var app = activity.Call<AndroidJavaObject>("getApplicationContext");
+                    using (var sdk = new AndroidJavaClass(SdkClass))
+                    {
+                        if (sdk.CallStatic<bool>("isInitialized"))
+                        {
+                            CallJavaSetActivity(activity);
+                            return;
+                        }
+                    }
+
+                    var cfg = TryGetUnitySdkConfiguration();
+                    if (cfg == null)
+                        return;
+
+                    using (var builder = new AndroidJavaObject(BuilderClass, app))
+                    {
+                        builder.Call<AndroidJavaObject>("enableLogging", cfg.EnableLogging);
+                        builder.Call<AndroidJavaObject>("enableDebugMode", cfg.EnableDebugMode);
+                        builder.Call<AndroidJavaObject>("defaultAdTimeout", cfg.DefaultAdTimeoutMs);
+                        builder.Call<AndroidJavaObject>("defaultAdPosition", MapAdPositionToJavaEnumName(cfg.DefaultAdPosition));
+
+                        using (var javaConfig = builder.Call<AndroidJavaObject>("build"))
+                        {
+                            using (var sdk = new AndroidJavaClass(SdkClass))
+                            {
+                                sdk.CallStatic("initialize", app, javaConfig);
+                            }
+                        }
+                    }
+
+                    CallJavaSetActivity(activity);
+                }
+            }
+            catch (Exception e)
+            {
+                Logger.Warning($"[BidscubeLevelPlay] Java init sync failed: {e.Message}");
+            }
+        }
+
+        internal static IEnumerator WaitUntilJavaReady(float timeoutSeconds = 8f)
+        {
+            float t = 0f;
+            while (t < timeoutSeconds)
+            {
+                try
+                {
+                    using (var sdk = new AndroidJavaClass(SdkClass))
+                    {
+                        if (sdk.CallStatic<bool>("isInitialized"))
+                            yield break;
+                    }
+                }
+                catch (Exception e)
+                {
+                    Logger.Info($"[BidscubeLevelPlay] wait init: {e.Message}");
+                }
+
+                t += 0.1f;
+                yield return new WaitForSeconds(0.1f);
+            }
+
+            Logger.Warning("[BidscubeLevelPlay] BidscubeSDK Java init wait timed out.");
+        }
+
+        internal static void SetActivityFromUnity()
+        {
+            try
+            {
+                using (var unityPlayer = new AndroidJavaClass(UnityPlayerClass))
+                {
+                    var activity = unityPlayer.GetStatic<AndroidJavaObject>("currentActivity");
+                    if (activity == null) return;
+                    using (var sdk = new AndroidJavaClass(SdkClass))
+                    {
+                        if (sdk.CallStatic<bool>("isInitialized"))
+                            CallJavaSetActivity(activity);
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                Logger.Info($"[BidscubeLevelPlay] setActivity: {e.Message}");
+            }
+        }
+
+        internal static void NativeGetImageAdView(string placementId, AndroidJavaProxy callback)
+        {
+            SetActivityFromUnity();
+            using (var sdk = new AndroidJavaClass(SdkClass))
+            {
+                sdk.CallStatic<AndroidJavaObject>("getImageAdView", placementId, callback);
+            }
+        }
+
+        internal static void NativeGetVideoAdView(string placementId, AndroidJavaProxy callback)
+        {
+            SetActivityFromUnity();
+            using (var sdk = new AndroidJavaClass(SdkClass))
+            {
+                sdk.CallStatic<AndroidJavaObject>("getVideoAdView", placementId, callback);
+            }
+        }
+
+        internal static void NativeShowImageAd(string placementId, AndroidJavaProxy callback)
+        {
+            SetActivityFromUnity();
+            using (var sdk = new AndroidJavaClass(SdkClass))
+            {
+                sdk.CallStatic("showImageAd", placementId, callback);
+            }
+        }
+
+        internal static void NativeShowVideoAd(string placementId, AndroidJavaProxy callback)
+        {
+            SetActivityFromUnity();
+            using (var sdk = new AndroidJavaClass(SdkClass))
+            {
+                sdk.CallStatic("showVideoAd", placementId, callback);
+            }
+        }
+
+        static SDKConfig TryGetUnitySdkConfiguration()
+        {
+            try
+            {
+                var f = typeof(BidscubeSDK).GetField("_configuration", BindingFlags.NonPublic | BindingFlags.Static);
+                return f?.GetValue(null) as SDKConfig;
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        static string MapAdPositionToJavaEnumName(AdPosition p)
+        {
+            switch (p)
+            {
+                case AdPosition.AboveTheFold: return "ABOVE_THE_FOLD";
+                case AdPosition.DependOnScreenSize: return "MAYBE_DEPENDING_ON_SCREEN_SIZE";
+                case AdPosition.BelowTheFold: return "BELOW_THE_FOLD";
+                case AdPosition.Header: return "HEADER";
+                case AdPosition.Footer: return "FOOTER";
+                case AdPosition.Sidebar: return "SIDEBAR";
+                case AdPosition.FullScreen: return "FULL_SCREEN";
+                default: return "UNKNOWN";
+            }
+        }
+    }
+}
+#endif

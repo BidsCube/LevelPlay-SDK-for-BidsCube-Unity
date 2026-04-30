@@ -1,38 +1,18 @@
-# Releasing `com.bidscube.sdk` (LevelPlay-SDK-Unity)
+# Releasing `com.bidscube.levelplay` (LevelPlay-SDK-for-BidsCube-Unity)
 
-After you push a **git tag** `v<semver>`, the workflow `.github/workflows/release.yml`:
+After you push a **git tag** `v<semver>`, your **Release** workflow (if configured) should verify the **same adapter version** appears in:
 
-1. Verifies the **same version** appears in:
-   - `package.json` → `"version"`
-   - `Runtime/BidscubeSDK/Core/Constants.cs` → `SdkVersion`, `LevelPlayAdapterVersion`
-   - `Runtime/Plugins/Android/.../BidscubeUnityCustomAdapter.java` → `ADAPTER_VERSION`, `SDK_VERSION`
-   - `Runtime/Plugins/iOS/BidscubeLevelPlayAdapterShared.h` → `kBidscubeLP_AdapterVersion`, `kBidscubeLP_NetworkSdkVersion`
-2. Builds a **ZIP** of the repository without `.git` and attaches it to the **GitHub Release**.
+1. `package.json` → `"version"`
+2. `Runtime/LevelPlay/BidscubeLevelPlayBridgeConstants.cs` → `AdapterVersion`
+3. `Runtime/Plugins/Android/com/ironsource/adapters/custom/bidscube/BidscubeUnityCustomAdapter.java` → `ADAPTER_VERSION`, `SDK_VERSION`
+4. `Runtime/Plugins/iOS/BidscubeLevelPlayAdapterShared.h` → `kBidscubeLP_AdapterVersion`, `kBidscubeLP_NetworkSdkVersion`
 
-There is no separate registry (like pub.dev) — distribution is **Git + UPM**.
-
-## Release steps (e.g. 1.0.1)
-
-1. Bump all fields above to the new version (e.g. `1.0.1`). If needed, rename **`bidscube-sdk-1.0.0.aar`** and update docs (`ANDROID_BUNDLED_SDK.md`, etc.).
-2. Commit the changes.
-3. Create and push the tag:
-
-   ```bash
-   git tag v1.0.1
-   git push origin main
-   git push origin v1.0.1
-   ```
-
-4. In **Actions**, confirm the **Release (GitHub)** workflow succeeded and open **Releases** on GitHub.
-
-## Manual check without a release
-
-**Actions** → **Release (GitHub)** → **Run workflow** — only validates `package.json` (no tag means no release or ZIP).
+**Core Unity SDK versioning** is owned by **`com.bidscube.sdk`** — this companion only tracks the **LevelPlay bridge + custom adapter** slice.
 
 ## Install URL for publishers
 
 ```json
-"com.bidscube.sdk": "https://github.com/<org>/LevelPlay-SDK-Unity.git#v1.0.0"
+"com.bidscube.levelplay": "https://github.com/<org>/LevelPlay-SDK-for-BidsCube-Unity.git#v1.0.1"
 ```
 
-Replace `<org>` and the tag with your values.
+Keep **`com.bidscube.sdk`** on a supported release (see that package’s README).

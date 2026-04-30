@@ -1,0 +1,16 @@
+{
+  "name": "BidscubeLevelPlay",
+  "rootNamespace": "BidscubeSDK",
+  "references": [
+    "BidscubeSDK"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

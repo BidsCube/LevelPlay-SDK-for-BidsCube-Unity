@@ -1,5 +1,5 @@
-# GitHub Release on push of tag v* (UPM: com.bidscube.sdk).
-# package.json, Constants.cs, and native strings must match the tag without "v".
+# GitHub Release on push of tag v* (UPM: com.bidscube.levelplay).
+# package.json, bridge constants, and native adapter strings must match the tag without "v".
 
 name: Release (GitHub)
 
@@ -39,10 +39,8 @@ jobs:
           echo "package.json version: $PKG"
           test "$PKG" = "$TAG" || { echo "::error::package.json version ($PKG) != tag ($TAG)"; exit 1; }
 
-          grep -Fq "public const string SdkVersion = \"$TAG\";" Runtime/BidscubeSDK/Core/Constants.cs || \
-            { echo "::error::Constants.SdkVersion is not $TAG"; exit 1; }
-          grep -Fq "public const string LevelPlayAdapterVersion = \"$TAG\";" Runtime/BidscubeSDK/Core/Constants.cs || \
-            { echo "::error::Constants.LevelPlayAdapterVersion is not $TAG"; exit 1; }
+          grep -Fq "public const string AdapterVersion = \"$TAG\";" Runtime/LevelPlay/BidscubeLevelPlayBridgeConstants.cs || \
+            { echo "::error::BidscubeLevelPlayBridgeConstants.AdapterVersion is not $TAG"; exit 1; }
 
           grep -Fq "ADAPTER_VERSION = \"$TAG\";" Runtime/Plugins/Android/com/ironsource/adapters/custom/bidscube/BidscubeUnityCustomAdapter.java || \
             { echo "::error::Android ADAPTER_VERSION is not $TAG"; exit 1; }
@@ -73,7 +71,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_name }}
-          name: com.bidscube.sdk ${{ env.RELEASE_VERSION }}
+          name: com.bidscube.levelplay ${{ env.RELEASE_VERSION }}
           generate_release_notes: true
           files: ${{ env.ZIP_NAME }}
           body: |
@@ -82,10 +80,12 @@ jobs:
             Add the dependency in `Packages/manifest.json`:
 
             ```json
-            "com.bidscube.sdk": "https://github.com/${{ github.repository }}.git#${{ github.ref_name }}"
+            "com.bidscube.levelplay": "https://github.com/${{ github.repository }}.git#${{ github.ref_name }}"
             ```
 
             Or use **Package Manager → Add package from git URL** with the same URL and branch/tag **`${{ github.ref_name }}`**.
+
+            Requires **`com.bidscube.sdk`** and a LevelPlay distribution (e.g. **`com.unity.services.levelplay`**) — see [README](https://github.com/${{ github.repository }}/blob/${{ github.ref_name }}/README.md).
 
             Package version (UPM): **`${{ env.RELEASE_VERSION }}`** — must match the tag.
 

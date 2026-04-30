@@ -1,3 +1,17 @@
+## [1.0.1] - 2026-04-30
+
+### Added
+
+- Android: explicit JNI `BidscubeSDK.setActivity` via `(Landroid/app/Activity;)V` so `UnityPlayerGameActivity` (Unity 6) binds correctly; optional Unity Ads mediation artifacts documented for custom `mainTemplate` projects.
+
+### Changed
+
+- Package / adapter version **1.0.1** across UPM `package.json`, `BidscubeLevelPlayBridgeConstants.AdapterVersion`, Android `ADAPTER_VERSION` / `SDK_VERSION`, iOS `kBidscubeLP_*` strings (single release train per `RELEASE.md`).
+
+### Notes
+
+- Tag **`v1.0.1`** for GitHub Release / UPM git URL must match these strings (CI `release.yml`).
+
 ## [1.0.0] - 2026-03-18
 
 ### Added

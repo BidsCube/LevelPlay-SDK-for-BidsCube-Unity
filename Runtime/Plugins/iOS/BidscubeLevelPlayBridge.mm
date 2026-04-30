@@ -1,7 +1,7 @@
 //
 // BidscubeLevelPlayBridge.mm
 // Unity (C#) ↔ native LevelPlay adapters. C exports match BidscubeLevelPlayBridge.cs DllImports.
-// Versions: see BidscubeLevelPlayAdapterShared.h (1.0.0).
+// Versions: see BidscubeLevelPlayAdapterShared.h (1.0.1).
 //
 
 #import <Foundation/Foundation.h>

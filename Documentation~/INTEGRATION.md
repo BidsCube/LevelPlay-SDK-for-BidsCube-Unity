@@ -28,7 +28,7 @@ The Bidscube Unity SDK can be installed in two ways:
 2. Click the `+` button in the top-left corner
 3. Select `Add package from git URL...`
 4. Enter the repository URL: `https://github.com/BidsCube/LevelPlay-SDK-Unity.git`
-5. Optionally, specify a version tag: `https://github.com/BidsCube/LevelPlay-SDK-Unity.git#v1.0.0`
+5. Optionally, specify a version tag: `https://github.com/BidsCube/LevelPlay-SDK-Unity.git#v1.0.1`
 6. Click `Add`
 7. The SDK will be added as a package dependency
 
@@ -37,7 +37,7 @@ The Bidscube Unity SDK can be installed in two ways:
 ```json
 {
   "dependencies": {
-    "com.bidscube.sdk": "https://github.com/BidsCube/LevelPlay-SDK-Unity.git#v1.0.0"
+    "com.bidscube.sdk": "https://github.com/BidsCube/LevelPlay-SDK-Unity.git#v1.0.1"
   }
 }
 ```

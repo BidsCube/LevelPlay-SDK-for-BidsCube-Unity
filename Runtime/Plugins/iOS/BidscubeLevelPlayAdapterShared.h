@@ -1,7 +1,7 @@
 //
 // BidscubeLevelPlayAdapterShared.h
 // Shared constants and utilities for LevelPlay (IronSource) custom adapters + Unity bridge.
-// Package version 1.0.0 — keep in sync with BidscubeSDK.Constants.SdkVersion + Constants.LevelPlayAdapterVersion (C#) and Android ADAPTER_VERSION.
+// Package version 1.0.1 — keep in sync with BidscubeSDK.Constants.SdkVersion + Constants.LevelPlayAdapterVersion (C#) and Android ADAPTER_VERSION.
 //
 // Autonomy: this folder ships complete bridge + adapter sources; only IronSource/LevelPlay iOS SDK
 // is external (same as industry standard for mediation).
@@ -14,9 +14,9 @@
 #import <dispatch/dispatch.h>
 
 /// Reported in LevelPlay dashboard as custom adapter version (C#: Constants.LevelPlayAdapterVersion).
-static NSString * const kBidscubeLP_AdapterVersion = @"1.0.0";
+static NSString * const kBidscubeLP_AdapterVersion = @"1.0.1";
 /// Reported as network SDK version (C#: Constants.SdkVersion).
-static NSString * const kBidscubeLP_NetworkSdkVersion = @"1.0.0";
+static NSString * const kBidscubeLP_NetworkSdkVersion = @"1.0.1";
 
 /// Instance / ad data key configured in LevelPlay dashboard.
 static NSString * const kBidscubeLP_PlacementIdKey = @"placementId";
