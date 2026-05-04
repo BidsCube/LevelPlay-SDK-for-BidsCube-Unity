@@ -1,6 +1,6 @@
 //
 // ISBidscubeCustomAdapter.m
-// LevelPlay base adapter — versions from BidscubeLevelPlayAdapterShared.h (1.0.1).
+// LevelPlay base adapter — versions from BidscubeLevelPlayAdapterShared.h (1.0.2).
 //
 
 #import "BidscubeLevelPlayBridge.h"

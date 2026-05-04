@@ -1,3 +1,25 @@
+## [1.0.2] - 2026-05-04
+
+### Fixed
+
+- Fixed `package.json` formatting and trimmed dependencies to the adapter scope.
+- Removed duplicated old `bidscube-sdk-1.0.0.aar` (and other stale Android binary templates bundled by mistake).
+- Aligned adapter package with `com.bidscube.sdk#v1.2.5`.
+- Clarified that official Unity LevelPlay SDK is external.
+- Added or documented LevelPlay custom adapter dependency XML (`Editor/ISBidscubeCustomAdapterDependencies.xml`).
+
+### Changed
+
+- Bumped package version to `1.0.2`.
+- Updated bridge adapter version constants to `1.0.2` (C#, Android, iOS).
+- Android: `BidscubeUnityCustomAdapter` no longer initializes Java Bidscube SDK with a default config; it waits for Unity C# init and JVM sync via the bridge.
+
+### Validation
+
+- Package should install as `com.bidscube.levelplay`.
+- No old core AAR should be bundled from this repo.
+- Unity-Test-App should be able to add this package by Git tag `v1.0.2`.
+
 ## [1.0.1] - 2026-04-30
 
 ### Added

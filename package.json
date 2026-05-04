@@ -1,8 +1,8 @@
 {
   "name": "com.bidscube.levelplay",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "displayName": "Bidscube LevelPlay Adapter",
-  "description": "Companion to com.bidscube.sdk (same model as com.bidscube.applovin.max): Unity ↔ native bridge and BidscubeUnityCustom* LevelPlay adapter sources. Does NOT include the LevelPlay Unity SDK — add com.unity.services.levelplay separately. Creative flow: LevelPlay → custom adapter → Unity bridge → Bidscube SDK; do not rely on this package as a second full SDK.",
+  "description": "Bidscube custom adapter bridge for Unity LevelPlay mediation. Companion package for com.bidscube.sdk. Does not include the official Unity LevelPlay SDK.",
   "unity": "2020.3",
   "keywords": [
     "advertising",
@@ -18,8 +18,6 @@
     "url": "https://bidscube.com"
   },
   "dependencies": {
-    "com.bidscube.sdk": "1.2.5",
-    "com.unity.ugui": "2.0.0",
-    "com.unity.textmeshpro": "3.0.6"
+    "com.bidscube.sdk": "1.2.5"
   }
 }

@@ -5,7 +5,6 @@ import android.os.Handler;
 import android.os.Looper;
 
 import com.bidscube.sdk.BidscubeSDK;
-import com.bidscube.sdk.config.SDKConfig;
 import com.ironsource.mediationsdk.adunit.adapter.BaseAdapter;
 import com.ironsource.mediationsdk.adunit.adapter.listener.NetworkInitializationListener;
 import com.ironsource.mediationsdk.adunit.adapter.utility.AdData;
@@ -16,14 +15,15 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * LevelPlay base adapter for Unity-exported games: mediation init mirrors {@link BidscubeCustomAdapter}.
- * In dashboard use this class name (not {@link BidscubeCustomAdapter}) when the app loads ads via Unity C#.
+ * LevelPlay base adapter for Unity-exported games: network init succeeds once {@link BidscubeSDK#isInitialized()} is true
+ * (Unity C# calls {@code BidscubeSDK.Initialize} and the bridge syncs the JVM SDK).
+ * In the dashboard use this class name when the app loads ads via Unity C#.
  */
 public class BidscubeUnityCustomAdapter extends BaseAdapter {
 
-    private static final String ADAPTER_VERSION = "1.0.1";
-    private static final String SDK_VERSION = "1.0.1";
-    private static final long INIT_TIMEOUT_MS = 5000L;
+    private static final String ADAPTER_VERSION = "1.0.2";
+    private static final String SDK_VERSION = "1.0.2";
+    private static final long INIT_TIMEOUT_MS = 60000L;
     private static final long INIT_POLL_INTERVAL_MS = 100L;
 
     public BidscubeUnityCustomAdapter(NetworkSettings networkSettings) {
@@ -35,15 +35,7 @@ public class BidscubeUnityCustomAdapter extends BaseAdapter {
         if (listener == null) return;
 
         try {
-            if (!BidscubeSDK.isInitialized()) {
-                SDKConfig config = new SDKConfig.Builder(context.getApplicationContext())
-                        .enableLogging(false)
-                        .enableDebugMode(false)
-                        .defaultAdTimeout(30000)
-                        .defaultAdPosition("UNKNOWN")
-                        .build();
-                BidscubeSDK.initialize(context.getApplicationContext(), config);
-            }
+            // Java BidscubeSDK is synced from Unity C# after BidscubeSDK.Initialize() — see BidscubeLevelPlayAndroidInterop.SyncJavaBidscubeFromUnity.
             notifyWhenInitialized(listener);
         } catch (Throwable throwable) {
             listener.onInitFailed(AdapterErrors.ADAPTER_ERROR_INTERNAL, throwable.getMessage());
@@ -58,7 +50,8 @@ public class BidscubeUnityCustomAdapter extends BaseAdapter {
             if (BidscubeSDK.isInitialized()) {
                 listener.onInitSuccess();
             } else if (System.currentTimeMillis() - startedAt >= INIT_TIMEOUT_MS) {
-                listener.onInitFailed(AdapterErrors.ADAPTER_ERROR_INTERNAL, "BidscubeSDK initialization timed out");
+                listener.onInitFailed(AdapterErrors.ADAPTER_ERROR_INTERNAL,
+                        "BidscubeSDK not ready: initialize com.bidscube.sdk from Unity (C#) before LevelPlay finishes network init");
             } else {
                 handler.postDelayed(poll[0], INIT_POLL_INTERVAL_MS);
             }

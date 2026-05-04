@@ -1,31 +1,51 @@
-# Bidscube LevelPlay adapter (`com.bidscube.levelplay`)
+# Bidscube LevelPlay Adapter (`com.bidscube.levelplay`)
 
-Companion UPM package (parity with **`com.bidscube.applovin.max`**): adds the **Unity ↔ LevelPlay custom adapter** bridge and Android/iOS adapter sources. **Core C# SDK and Android AARs** come from **`com.bidscube.sdk`** — do not install this package as a replacement for the core SDK.
+Unity bridge plus Android and iOS LevelPlay (IronSource) **custom network adapter** sources for Bidscube. This package wires LevelPlay mediation to creatives served through **`com.bidscube.sdk`**.
 
-## What you add separately
+## What this package is
 
-| Package | Role |
-|---------|------|
-| **`com.bidscube.sdk`** | Bidscube Unity runtime + native core (required). |
-| **`com.unity.services.levelplay`** (or your LevelPlay distribution) | LevelPlay / IronSource mediation SDK (required). |
-| **`com.bidscube.levelplay`** | This repo: `BidscubeLevelPlayBridge`, `BidscubeUnityCustom*`, iOS glue. |
+- Unity `BidscubeLevelPlayBridge` and native glue so LevelPlay custom adapters can load and show Bidscube creatives via `UnitySendMessage`.
+- Java and Objective-C adapter sources under `Runtime/Plugins` for Unity Player builds.
 
-## UPM (`manifest.json`)
+## What this package is not
+
+- **Not** the Bidscube core Unity SDK (that is **`com.bidscube.sdk`** only).
+- **Not** the official Unity LevelPlay / IronSource package (install separately).
+- **Not** an AppLovin MAX adapter.
+
+## Required packages
+
+1. **`com.bidscube.sdk`** at **[v1.2.5](https://github.com/BidsCube/bidscube-sdk-unity.git#v1.2.5)** — the only core Bidscube Unity SDK; provides Android/iOS native Bidscube SDK and C# API.
+2. **Official Unity LevelPlay** — **`com.unity.services.levelplay`** (version pinned per your project; example below uses **9.4.0**).
+3. **This package** — **`com.bidscube.levelplay`** **[v1.0.2](https://github.com/BidsCube/LevelPlay-SDK-for-BidsCube-Unity.git#v1.0.2)**.
+
+## UPM example (`Packages/manifest.json`)
 
 ```json
 {
   "dependencies": {
-    "com.bidscube.sdk": "1.2.5",
-    "com.bidscube.levelplay": "https://github.com/BidsCube/LevelPlay-SDK-for-BidsCube-Unity.git#v1.0.1",
+    "com.bidscube.sdk": "https://github.com/BidsCube/bidscube-sdk-unity.git#v1.2.5",
+    "com.bidscube.levelplay": "https://github.com/BidsCube/LevelPlay-SDK-for-BidsCube-Unity.git#v1.0.2",
     "com.unity.services.levelplay": "9.4.0"
   }
 }
 ```
 
-For local development you can use `"com.bidscube.levelplay": "file:../LevelPlay-SDK-for-BidsCube-Unity"` instead. Release **1.0.1**: Git tag **`v1.0.1`** must match `package.json` (see `RELEASE.md`, `CHANGELOG.md`).
+For local development you can point `com.bidscube.levelplay` at a folder with `"file:../LevelPlay-SDK-for-BidsCube-Unity"`.
 
-## Mediation-only mental model
+## Mediation model
 
-Same as AppLovin MAX: **load and show ads only through LevelPlay** after dashboard setup. The Unity bridge exists so native **BidscubeUnityCustom*** adapters can call `UnitySendMessage` into `BidscubeLevelPlayBridge` and reuse **Bidscube** creatives.
+1. Initialize **Bidscube** with `BidscubeSDK.Initialize(...)` in C# **before** relying on LevelPlay traffic (Android Java `com.bidscube.sdk.BidscubeSDK` is synced from the bridge after C# init).
+2. Initialize **LevelPlay** per Unity / IronSource documentation.
+3. Load and show ads **through LevelPlay** only; the custom adapter calls into the Unity bridge, which fetches creative data from the core SDK and callbacks complete the LevelPlay listener flow.
 
-See **`Documentation~/LEVELPLAY.md`** for adapter class names and initialization order (**Bidscube** init before traffic).
+See **`Documentation~/LEVELPLAY.md`** for adapter class names, `UnitySendMessage` methods, initialization order, and troubleshooting.
+
+## Android dependency XML (optional)
+
+**`Editor/ISBidscubeCustomAdapterDependencies.xml`** is a placeholder for External Dependency Manager / LevelPlay-style Android Maven and iOS CocoaPods entries when a standalone native artifact is published. Until then, adapter Java/ObjC sources ship in this package and the core native stack comes from **`com.bidscube.sdk`**.
+
+## Release and validation
+
+- **`RELEASE.md`** — tagging and release steps.
+- **`tools/verify-release-ready.sh`** — automated checks before tagging **v1.0.2**.

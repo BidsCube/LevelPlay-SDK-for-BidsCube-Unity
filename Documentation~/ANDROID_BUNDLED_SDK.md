@@ -1,35 +1,16 @@
-# Bundled Bidscube Android SDK (AAR)
+# Android: no bundled core AAR in this package
 
-The Unity package ships **`Runtime/Plugins/Android/bidscube-sdk-1.0.0.aar`** so you do **not** need to add `com.bidscube:bidscube-sdk` from Maven manually for:
+**`com.bidscube.levelplay`** does **not** ship the Bidscube Android SDK as an AAR. All core native binaries and Gradle/Maven setup come from **`com.bidscube.sdk`** (UPM **v1.2.5** or compatible).
 
-- `BidscubeAndroidSdkInterop` (native `BidscubeSDK` from C#)
-- `BidscubeLevelPlayBridge.java` (`BannerViewFactory`, etc.)
+This package only adds:
 
-## Transitive dependencies
+- LevelPlay custom adapter **Java** sources under `Runtime/Plugins/Android/com/ironsource/adapters/custom/bidscube/`.
+- Optional **`Editor/ISBidscubeCustomAdapterDependencies.xml`** for future published Maven coordinates (commented until available).
 
-A local AAR does not carry Maven dependencies. On Android Gradle export, **`BidscubeAndroidGradlePostprocessor`** (Editor) injects the same `implementation` lines as the Android SDK module (`media3`, IMA, UMP, Material, Glide, desugar libs).
+## LevelPlay / IronSource
 
-Requirements:
+Java sources reference `com.ironsource.mediationsdk.*`. Those classes come from the **official LevelPlay / IronSource** SDK you add to the Unity project (e.g. **`com.unity.services.levelplay`**), not from Bidscube.
 
-- Unity **Android Build Support** installed (Editor script uses `UnityEditor.Android`).
-- Gradle project must resolve `google()` / `mavenCentral()` (Unity default).
+## Historical note
 
-## Rebuilding the AAR (maintainers)
-
-From the sibling repo **`LevelPlay-SDK-Android`**:
-
-```bash
-./gradlew :sdk:assembleRelease
-cp sdk/build/outputs/aar/sdk-release.aar ../LevelPlay-SDK-Unity/Runtime/Plugins/Android/bidscube-sdk-1.0.0.aar
-```
-
-Bump the filename / docs when the SDK version changes.
-
-## LevelPlay / IronSource (not bundled)
-
-Java adapters under `Runtime/Plugins/Android/.../BidscubeUnityCustom*.java` and **`BidscubeLevelPlayBridge.java`** reference **`com.ironsource.mediationsdk.*`**. Those classes come from the **LevelPlay (IronSource) Unity / native SDK**, not from this package. This is expected: mediation is a separate vendor SDK and is not redistributed inside Bidscube.
-
-So:
-
-- **Bidscube native stack**: self-contained via bundled AAR + injected Gradle deps.
-- **LevelPlay custom network**: still add **IronSource LevelPlay** to the Unity project as usual.
+Earlier releases documented a bundled **`bidscube-sdk-1.0.0.aar`** here; that model was removed so **`com.bidscube.sdk`** remains the single source of the core Android SDK and avoids duplicate-class errors.

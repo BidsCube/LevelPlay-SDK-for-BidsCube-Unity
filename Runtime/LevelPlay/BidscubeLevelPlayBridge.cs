@@ -146,6 +146,44 @@ namespace BidscubeSDK
             Logger.Info("[BidscubeLevelPlayBridge] Bridge GameObject created.");
         }
 
+#if UNITY_ANDROID && !UNITY_EDITOR
+        private void Start()
+        {
+            StartCoroutine(SyncAndroidJavaSdkLoop());
+        }
+
+        /// <summary>
+        /// Pushes C# <see cref="BidscubeSDK.Initialize(SDKConfig)"/> into Java <c>com.bidscube.sdk.BidscubeSDK</c> so LevelPlay adapters and <see cref="BidscubeLevelPlayAndroidInterop"/> share one native config.
+        /// </summary>
+        private IEnumerator SyncAndroidJavaSdkLoop()
+        {
+            const float maxSeconds = 90f;
+            float elapsed = 0f;
+            while (elapsed < maxSeconds)
+            {
+                if (BidscubeSDK.IsInitialized())
+                    BidscubeLevelPlayAndroidInterop.SyncJavaBidscubeFromUnity();
+                try
+                {
+                    using (var sdk = new AndroidJavaClass("com.bidscube.sdk.BidscubeSDK"))
+                    {
+                        if (sdk.CallStatic<bool>("isInitialized"))
+                            yield break;
+                    }
+                }
+                catch (Exception e)
+                {
+                    Logger.Info($"[BidscubeLevelPlayBridge] Android Java sync check: {e.Message}");
+                }
+
+                elapsed += 0.25f;
+                yield return new WaitForSeconds(0.25f);
+            }
+
+            Logger.Warning("[BidscubeLevelPlayBridge] Android: Java BidscubeSDK did not initialize in time; ensure com.bidscube.sdk is initialized from C# early.");
+        }
+#endif
+
         public void GetImageAdView(string placementId)
         {
             if (string.IsNullOrEmpty(placementId))
@@ -552,6 +590,7 @@ namespace BidscubeSDK
                 if (_done) return;
                 _done = true;
                 LoadedVideoPlacements.Add(_placementId);
+                // ADM is consumed inside native com.bidscube.sdk video pipeline; LevelPlay only needs load success.
                 CallNative("onVideoAdmLoaded", _placementId, "");
                 ReleaseAndroidProxy("vload:" + _placementId);
             }

@@ -1,0 +1,23 @@
+# Release checklist — `com.bidscube.levelplay` v1.0.2
+
+- [ ] `package.json` is valid JSON
+- [ ] Package name is `com.bidscube.levelplay`
+- [ ] Package version is `1.0.2`
+- [ ] Dependency is `com.bidscube.sdk` **1.2.5**
+- [ ] No `bidscube-sdk-1.0.0.aar`
+- [ ] No duplicated core SDK AARs under this package
+- [ ] Official LevelPlay SDK is external (not a hard UPM dependency unless intended)
+- [ ] `AdapterVersion` is `1.0.2` (`BidscubeLevelPlayBridgeConstants.cs`)
+- [ ] Android `ADAPTER_VERSION` / `SDK_VERSION` are `1.0.2`
+- [ ] iOS `kBidscubeLP_AdapterVersion` / `kBidscubeLP_NetworkSdkVersion` are `1.0.2`
+- [ ] README uses `v1.0.2`
+- [ ] CHANGELOG has `[1.0.2]`
+- [ ] `RELEASE.md` has release steps
+- [ ] Dependency XML exists (`Editor/ISBidscubeCustomAdapterDependencies.xml`) or manual native integration is documented
+- [ ] `./tools/verify-release-ready.sh` passes
+- [ ] Unity-Test-App builds Android
+- [ ] Unity-Test-App builds iOS, if supported
+- [ ] LevelPlay initializes
+- [ ] Custom adapter receives load call
+- [ ] Bidscube bridge receives `UnitySendMessage`
+- [ ] Callbacks return to LevelPlay
