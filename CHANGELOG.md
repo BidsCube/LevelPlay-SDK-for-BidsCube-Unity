@@ -1,3 +1,18 @@
+## [1.0.3] - 2026-05-04
+
+### Fixed
+
+- Fixed invalid `package.json` formatting caused by a multiline description string.
+- Updated adapter version constants to `1.0.3`.
+- Updated documentation and install examples to `v1.0.3`.
+- Ensured dependency XML is valid and not empty.
+
+### Confirmed
+
+- Package remains a companion adapter for `com.bidscube.sdk#v1.2.5`.
+- Old `bidscube-sdk-1.0.0.aar` remains removed.
+- Official Unity LevelPlay SDK remains external.
+
 ## [1.0.2] - 2026-05-04
 
 ### Fixed

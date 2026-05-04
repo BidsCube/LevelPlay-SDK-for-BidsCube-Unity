@@ -2,15 +2,17 @@
 
 This document is the contract for using Bidscube as a **custom network** in **Unity LevelPlay** mediation. The core SDK is **`com.bidscube.sdk`**; this package adds the bridge and adapter sources only.
 
-## Installation
+## Installation (order)
 
-1. Add **`com.bidscube.sdk`** (e.g. **v1.2.5** from Git).
-2. Add **`com.unity.services.levelplay`** (or your LevelPlay distribution), version per Unity / IronSource guidance.
-3. Add **`com.bidscube.levelplay`** (**v1.0.2** tag recommended).
-4. **Android**: ensure Gradle resolves dependencies from **`com.bidscube.sdk`** (no second copy of Bidscube core AARs from this repo). Run **External Dependency Manager** / **Android Resolver** if your LevelPlay setup requires it.
-5. **iOS**: build an Xcode project with LevelPlay (IronSource) linked; adapter sources under `Runtime/Plugins/iOS` compile with the app.
+1. Add **`com.bidscube.sdk`** (e.g. **v1.2.5** from Git) — core Bidscube Unity + native SDK (**required**).
+2. Add **`com.unity.services.levelplay`** (or your LevelPlay distribution), version per Unity / IronSource guidance — **required** for mediation; **not** shipped by this package.
+3. Add **`com.bidscube.levelplay`** (**v1.0.3** tag recommended) — bridge + custom adapter sources (this repo).
+4. **Android**: ensure Gradle resolves dependencies from **`com.bidscube.sdk`** only for the Bidscube core AAR (no second copy of `bidscube-sdk-*.aar` from this adapter repo). Run **External Dependency Manager** / **Android Resolver** if your LevelPlay setup requires it.
+5. **iOS**: export to Xcode with LevelPlay (IronSource) linked; adapter sources under `Runtime/Plugins/iOS` compile with the app.
 
-Optional: **`Editor/ISBidscubeCustomAdapterDependencies.xml`** holds commented placeholders for future Maven / CocoaPods artifacts. Until those exist, integration is **source-based** (files in this package).
+Then configure the Bidscube network in the LevelPlay dashboard (`placementId` in ad data).
+
+Optional: **`Editor/ISBidscubeCustomAdapterDependencies.xml`** holds comments only for future Maven / CocoaPods entries. Until native artifacts are published, integration is **source-based**.
 
 ## Required external packages (summary)
 
@@ -98,6 +100,7 @@ Native code invokes static methods on **`com.ironsource.adapters.custom.bidscube
 
 | Symptom | What to check |
 |---------|----------------|
+| Unity Package Manager cannot install package | **Invalid `package.json` or malformed JSON** — UPM will fail to parse the manifest. Fix: run `python3 -m json.tool package.json` locally; ensure `description` is one line in the JSON string (no raw newlines inside the string). Re-tag after fixing. |
 | No ads; no logs from bridge | **Bridge GameObject missing** — ensure scene loads after `RuntimeInitializeOnLoadMethod` created `BidscubeLevelPlayBridge`, or create it manually with the exact name. |
 | `UnitySendMessage` does nothing | **Method name mismatch** — must be one of the public methods above (case-sensitive). |
 | Android init fails / timeout | **Bidscube SDK not initialized in C#** — call `BidscubeSDK.Initialize` before LevelPlay drives traffic; check log for Java sync timeout. |
@@ -108,7 +111,7 @@ Native code invokes static methods on **`com.ironsource.adapters.custom.bidscube
 
 ## Version
 
-Adapter / bridge version **1.0.2** is defined in:
+Adapter / bridge version **1.0.3** is defined in:
 
 - `BidscubeLevelPlayBridgeConstants.AdapterVersion`
 - `BidscubeUnityCustomAdapter.ADAPTER_VERSION` / `SDK_VERSION`
@@ -117,4 +120,4 @@ Adapter / bridge version **1.0.2** is defined in:
 ## Further reading
 
 - **`README.md`** — package overview and `manifest.json` example.
-- **`RELEASE.md`** — tagging **v1.0.2**.
+- **`RELEASE.md`** — tagging **v1.0.3**.

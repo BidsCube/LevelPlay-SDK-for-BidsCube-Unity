@@ -1,6 +1,52 @@
 # Releasing `com.bidscube.levelplay` (LevelPlay-SDK-for-BidsCube-Unity)
 
-## v1.0.2 release process
+## Hotfix: Release v1.0.3
+
+**Do not move or rewrite the existing `v1.0.2` tag.** Publish **`v1.0.3`** as the hotfix.
+
+Release **v1.0.3** steps:
+
+1. Validate JSON:
+
+   ```bash
+   python3 -m json.tool package.json
+   ```
+
+2. Run validation script:
+
+   ```bash
+   ./tools/verify-release-ready.sh
+   ```
+
+3. Commit:
+
+   ```bash
+   git add .
+   git commit -m "Hotfix LevelPlay Unity adapter 1.0.3"
+   ```
+
+4. Tag:
+
+   ```bash
+   git tag v1.0.3
+   ```
+
+5. Push:
+
+   ```bash
+   git push origin main
+   git push origin v1.0.3
+   ```
+
+Current install URL:
+
+```json
+"com.bidscube.levelplay": "https://github.com/BidsCube/LevelPlay-SDK-for-BidsCube-Unity.git#v1.0.3"
+```
+
+---
+
+## Historical: v1.0.2 release process
 
 1. **Run validation** from the repository root:
 
@@ -30,15 +76,17 @@
    git push origin v1.0.2
    ```
 
-## Version ownership
-
-- **`com.bidscube.sdk`** owns core SDK semver and native Bidscube stack.
-- This repo tracks the **LevelPlay adapter / bridge** version (aligned with UPM `package.json` and native `ADAPTER_VERSION` / `kBidscubeLP_*`).
-
-## Install URL for publishers
+Install URL (historical):
 
 ```json
 "com.bidscube.levelplay": "https://github.com/BidsCube/LevelPlay-SDK-for-BidsCube-Unity.git#v1.0.2"
 ```
+
+---
+
+## Version ownership
+
+- **`com.bidscube.sdk`** owns core SDK semver and native Bidscube stack.
+- This repo tracks the **LevelPlay adapter / bridge** version (aligned with UPM `package.json` and native `ADAPTER_VERSION` / `kBidscubeLP_*`).
 
 Keep **`com.bidscube.sdk`** on a supported release (see that package’s README). Official LevelPlay remains an **external** dependency (**`com.unity.services.levelplay`** or your vendor distribution).

@@ -1,23 +1,11 @@
 <dependencies>
   <androidPackages>
-    <!-- If native adapter is published to Maven, use it here. -->
-    <!-- Example:
-    <androidPackage spec="com.bidscube:bidscube-levelplay-adapter:1.0.2">
-      <repositories>
-        <repository>https://repo.maven.apache.org/maven2</repository>
-      </repositories>
-    </androidPackage>
-    -->
+    <!-- Source-based Android integration for now.
+         Add Maven coordinates here when the Bidscube LevelPlay native Android adapter is published. -->
   </androidPackages>
 
   <iosPods>
-    <!-- If iOS adapter is published as Pod, use it here. -->
-    <!-- Example:
-    <iosPod name="BidscubeLevelPlayAdapter" version="1.0.2">
-      <sources>
-        <source>https://github.com/CocoaPods/Specs</source>
-      </sources>
-    </iosPod>
-    -->
+    <!-- Source-based iOS integration for now.
+         Add CocoaPods dependency here when the Bidscube LevelPlay native iOS adapter is published. -->
   </iosPods>
 </dependencies>
