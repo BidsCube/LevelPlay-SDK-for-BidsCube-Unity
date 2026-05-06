@@ -1,16 +1,12 @@
-# Android: no bundled core AAR in this package
+# Android: bundled Bidscube core AARs (`com.bidscube.levelplay`)
 
-**`com.bidscube.levelplay`** does **not** ship the Bidscube Android SDK as an AAR. All core native binaries and Gradle/Maven setup come from **`com.bidscube.sdk`** (UPM **v1.2.5** or compatible).
+**`com.bidscube.levelplay` 1.0.5+** bundles the same **split** native artifacts as the AppLovin adapter:
 
-This package only adds:
+| Mode | File (example) | Gradle |
+|------|------------------|--------|
+| **LiteNoVideo** (default) | `bidscube-sdk-lite-no-video-1.2.4.aar` | `files('libs/…')` — no Media3/IMA; postprocessor strips launcher desugaring lines |
+| **FullWithVideo** | `bidscube-sdk-full-video-1.2.4.aar` or Maven | `sdk-full-video` + Media3/IMA + launcher **`desugar_jdk_libs`** |
 
-- LevelPlay custom adapter **Java** sources under `Runtime/Plugins/Android/com/ironsource/adapters/custom/bidscube/`.
-- Optional **`Editor/ISBidscubeCustomAdapterDependencies.xml`** for future published Maven coordinates (commented until available).
+Configure **`BidscubeAndroidExportSettings`** (from **`com.bidscube.sdk` 1.2.9**) or **Tools → Bidscube SDK → Android Build Features** in the host project. This package does **not** inject **`com.applovin:applovin-sdk`**.
 
-## LevelPlay / IronSource
-
-Java sources reference `com.ironsource.mediationsdk.*`. Those classes come from the **official LevelPlay / IronSource** SDK you add to the Unity project (e.g. **`com.unity.services.levelplay`**), not from Bidscube.
-
-## Historical note
-
-Earlier releases documented a bundled **`bidscube-sdk-1.0.0.aar`** here; that model was removed so **`com.bidscube.sdk`** remains the single source of the core Android SDK and avoids duplicate-class errors.
+Peer: install **`com.bidscube.sdk`** **1.2.9** first.

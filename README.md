@@ -4,7 +4,9 @@ This UPM package is **`com.bidscube.levelplay`**: a Unity ↔ native **LevelPlay
 
 ## Core SDK (required)
 
-Add **`com.bidscube.sdk`** at **[v1.2.5](https://github.com/BidsCube/bidscube-sdk-unity.git#v1.2.5)**. Core Android/iOS binaries (including the Bidscube SDK AAR) come **only** from that package.
+Add **`com.bidscube.sdk`** at **[v1.2.9](https://github.com/BidsCube/bidscube-sdk-unity.git#v1.2.9)**. Core **C# runtime**, Android export settings (**`BidscubeAndroidExportSettings`**), and shared Gradle patcher live in that package.
+
+This adapter also ships **bundled** native **`bidscube-sdk-lite-no-video-1.2.4.aar`** (and optional **`bidscube-sdk-full-video-1.2.4.aar`**) under **`Runtime/Plugins/Android/`** for **LiteNoVideo** / **FullWithVideo** — see [`Documentation~/ANDROID_BUNDLED_SDK.md`](Documentation~/ANDROID_BUNDLED_SDK.md).
 
 ## Official LevelPlay (required, install separately)
 
@@ -12,17 +14,17 @@ Add **`com.unity.services.levelplay`** (or your LevelPlay distribution) from Uni
 
 ## This adapter package
 
-Add **`com.bidscube.levelplay`** by Git tag **[v1.0.3](https://github.com/BidsCube/LevelPlay-SDK-for-BidsCube-Unity.git#v1.0.3)**.
+Add **`com.bidscube.levelplay`** by Git tag **[v1.0.5](https://github.com/BidsCube/LevelPlay-SDK-for-BidsCube-Unity.git#v1.0.5)**.
 
-**Note:** `bidscube-sdk-1.0.0.aar` is **not** shipped here (and must not be duplicated); doing so causes class conflicts with **`com.bidscube.sdk`**.
+**Note:** Do not add a second legacy **`bidscube-sdk-1.0.0.aar`** or duplicate **`sdk-lite-no-video`** / **`sdk-full-video`** lines in Gradle — the postprocessor owns **`unityLibrary/libs/`** for the selected mode.
 
 ### Minimal `manifest.json` example
 
 ```json
 {
   "dependencies": {
-    "com.bidscube.sdk": "https://github.com/BidsCube/bidscube-sdk-unity.git#v1.2.5",
-    "com.bidscube.levelplay": "https://github.com/BidsCube/LevelPlay-SDK-for-BidsCube-Unity.git#v1.0.3"
+    "com.bidscube.sdk": "https://github.com/BidsCube/bidscube-sdk-unity.git#v1.2.9",
+    "com.bidscube.levelplay": "https://github.com/BidsCube/LevelPlay-SDK-for-BidsCube-Unity.git#v1.0.5"
   }
 }
 ```
@@ -34,8 +36,8 @@ Add **`com.unity.services.levelplay`** (and any other project dependencies) alon
 ```json
 {
   "dependencies": {
-    "com.bidscube.sdk": "https://github.com/BidsCube/bidscube-sdk-unity.git#v1.2.5",
-    "com.bidscube.levelplay": "https://github.com/BidsCube/LevelPlay-SDK-for-BidsCube-Unity.git#v1.0.3",
+    "com.bidscube.sdk": "https://github.com/BidsCube/bidscube-sdk-unity.git#v1.2.9",
+    "com.bidscube.levelplay": "https://github.com/BidsCube/LevelPlay-SDK-for-BidsCube-Unity.git#v1.0.5",
     "com.unity.services.levelplay": "9.4.0"
   }
 }
@@ -58,5 +60,5 @@ See **`Documentation~/LEVELPLAY.md`** for class names, `UnitySendMessage`, initi
 
 ## Release checks
 
-- **`RELEASE.md`** — tag **v1.0.3**.
-- **`tools/verify-release-ready.sh`** — run before tagging **v1.0.3**.
+- **`RELEASE.md`** — tag **v1.0.5**.
+- **`tools/verify-release-ready.sh`** — run before tagging **v1.0.5**.

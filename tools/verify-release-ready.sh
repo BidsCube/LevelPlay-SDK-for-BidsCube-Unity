@@ -12,8 +12,8 @@ python3 -m json.tool package.json >/dev/null || fail "package.json must be valid
 py_pkg() { python3 -c "import json; d=json.load(open('package.json')); print(d$1)"; }
 
 [[ "$(py_pkg "['name']")" == "com.bidscube.levelplay" ]] || fail "package name must be com.bidscube.levelplay"
-[[ "$(py_pkg "['version']")" == "1.0.3" ]] || fail "package version must be 1.0.3"
-[[ "$(py_pkg "['dependencies']['com.bidscube.sdk']")" == "1.2.5" ]] || fail "com.bidscube.sdk dependency must be 1.2.5"
+[[ "$(py_pkg "['version']")" == "1.0.5" ]] || fail "package version must be 1.0.5"
+[[ "$(py_pkg "['dependencies']['com.bidscube.sdk']")" == "1.2.9" ]] || fail "com.bidscube.sdk dependency must be 1.2.9"
 
 [[ -s Editor/ISBidscubeCustomAdapterDependencies.xml ]] || fail "Editor/ISBidscubeCustomAdapterDependencies.xml must exist and not be empty"
 
@@ -23,13 +23,20 @@ fi
 if git ls-files | grep -F 'bidscube-sdk-1.0.0.aar.meta' >/dev/null; then
   fail "bidscube-sdk-1.0.0.aar.meta must not be tracked"
 fi
-if git ls-files | grep -E 'bidscube-sdk-lite.*\.aar$' >/dev/null; then
-  fail "bidscube-sdk-lite AAR must not be tracked"
-fi
+
+NATIVE_VER="$(sed -n 's/.*NativeAndroidBidscubeSdkVersion = "\([^"]*\)".*/\1/p' Runtime/LevelPlay/LevelPlayAdapterPackageInfo.cs | head -n1)"
+[[ -n "$NATIVE_VER" ]] || fail "could not parse NativeAndroidBidscubeSdkVersion"
+LITE_AAR="Runtime/Plugins/Android/bidscube-sdk-lite-no-video-${NATIVE_VER}.aar"
+[[ -f "$LITE_AAR" ]] || fail "expected bundled lite core AAR at $LITE_AAR"
 
 if [[ -f Runtime/Plugins/Android/bidscube-sdk-1.0.0.aar ]] || [[ -f Runtime/Plugins/Android/bidscube-sdk-1.0.0.aar.meta ]]; then
   fail "bidscube-sdk-1.0.0.aar files must not exist on disk"
 fi
+
+POST="Editor/Android/BidscubeLevelPlayAndroidGradlePostprocessor.cs"
+[[ -f "$POST" ]] || fail "missing $POST"
+grep -q "BidscubeAndroidGradleProjectPatcher" "$POST" || fail "$POST must delegate to BidscubeAndroidGradleProjectPatcher"
+grep -q "appendAppLovinSdkDependency: false" "$POST" || fail "LevelPlay must not inject AppLovin SDK line"
 
 if git ls-files '*.apk' '*.aab' '*.ipa' 2>/dev/null | grep -q .; then
   fail "APK/AAB/IPA must not be tracked"
@@ -40,17 +47,17 @@ for p in Library Temp Logs UserSettings; do
   fi
 done
 
-grep -q 'v1\.0\.3' README.md || fail "README must mention v1.0.3"
-grep -q '\[1\.0\.3\]' CHANGELOG.md || fail "CHANGELOG must mention [1.0.3]"
-grep -q 'v1\.0\.3' RELEASE.md || fail "RELEASE.md must mention v1.0.3"
+grep -q 'v1\.0\.5' README.md || fail "README must mention v1.0.5"
+grep -q '\[1\.0\.5\]' CHANGELOG.md || fail "CHANGELOG must mention [1.0.5]"
+grep -q 'v1\.0\.5' RELEASE.md || fail "RELEASE.md must mention v1.0.5"
 
 [[ -s RELEASE.md ]] || fail "RELEASE.md must not be empty"
 
-grep -q 'public const string AdapterVersion = "1.0.3";' Runtime/LevelPlay/BidscubeLevelPlayBridgeConstants.cs || fail 'AdapterVersion must be "1.0.3"'
-grep -q 'ADAPTER_VERSION = "1.0.3";' Runtime/Plugins/Android/com/ironsource/adapters/custom/bidscube/BidscubeUnityCustomAdapter.java || fail 'Android ADAPTER_VERSION must be 1.0.3'
-grep -q 'SDK_VERSION = "1.0.3";' Runtime/Plugins/Android/com/ironsource/adapters/custom/bidscube/BidscubeUnityCustomAdapter.java || fail 'Android SDK_VERSION must be 1.0.3'
-grep -q 'kBidscubeLP_AdapterVersion = @"1.0.3";' Runtime/Plugins/iOS/BidscubeLevelPlayAdapterShared.h || fail 'iOS kBidscubeLP_AdapterVersion must be 1.0.3'
-grep -q 'kBidscubeLP_NetworkSdkVersion = @"1.0.3";' Runtime/Plugins/iOS/BidscubeLevelPlayAdapterShared.h || fail 'iOS kBidscubeLP_NetworkSdkVersion must be 1.0.3'
+grep -q 'public const string AdapterVersion = "1.0.5";' Runtime/LevelPlay/BidscubeLevelPlayBridgeConstants.cs || fail 'AdapterVersion must be "1.0.5"'
+grep -q 'ADAPTER_VERSION = "1.0.5";' Runtime/Plugins/Android/com/ironsource/adapters/custom/bidscube/BidscubeUnityCustomAdapter.java || fail 'Android ADAPTER_VERSION must be 1.0.5'
+grep -q 'SDK_VERSION = "1.0.5";' Runtime/Plugins/Android/com/ironsource/adapters/custom/bidscube/BidscubeUnityCustomAdapter.java || fail 'Android SDK_VERSION must be 1.0.5'
+grep -q 'kBidscubeLP_AdapterVersion = @"1.0.5";' Runtime/Plugins/iOS/BidscubeLevelPlayAdapterShared.h || fail 'iOS kBidscubeLP_AdapterVersion must be 1.0.5'
+grep -q 'kBidscubeLP_NetworkSdkVersion = @"1.0.5";' Runtime/Plugins/iOS/BidscubeLevelPlayAdapterShared.h || fail 'iOS kBidscubeLP_NetworkSdkVersion must be 1.0.5'
 
 grep -qi 'applovin' package.json && fail "package.json must not reference AppLovin"
 grep -qi 'Adapter for AppLovin' package.json 2>/dev/null && fail 'package.json must not claim "Adapter for AppLovin SDK"'

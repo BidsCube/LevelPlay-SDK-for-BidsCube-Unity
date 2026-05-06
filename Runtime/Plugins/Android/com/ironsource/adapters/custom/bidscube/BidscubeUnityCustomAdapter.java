@@ -21,8 +21,8 @@ import org.jetbrains.annotations.Nullable;
  */
 public class BidscubeUnityCustomAdapter extends BaseAdapter {
 
-    private static final String ADAPTER_VERSION = "1.0.3";
-    private static final String SDK_VERSION = "1.0.3";
+    private static final String ADAPTER_VERSION = "1.0.5";
+    private static final String SDK_VERSION = "1.0.5";
     private static final long INIT_TIMEOUT_MS = 60000L;
     private static final long INIT_POLL_INTERVAL_MS = 100L;
 

@@ -28,7 +28,7 @@ The Bidscube Unity SDK can be installed in two ways:
 2. Click the `+` button in the top-left corner
 3. Select `Add package from git URL...`
 4. Enter the repository URL: `https://github.com/BidsCube/LevelPlay-SDK-Unity.git`
-5. Optionally, specify a version tag: `https://github.com/BidsCube/bidscube-sdk-unity.git#v1.2.5`
+5. Optionally, specify a version tag: `https://github.com/BidsCube/bidscube-sdk-unity.git#v1.2.9`
 6. Click `Add`
 7. The SDK will be added as a package dependency
 
@@ -37,7 +37,7 @@ The Bidscube Unity SDK can be installed in two ways:
 ```json
 {
   "dependencies": {
-    "com.bidscube.sdk": "https://github.com/BidsCube/bidscube-sdk-unity.git#v1.2.5"
+    "com.bidscube.sdk": "https://github.com/BidsCube/bidscube-sdk-unity.git#v1.2.9"
   }
 }
 ```
@@ -100,7 +100,7 @@ if (BidscubeSDK.BidscubeSDK.IsInitialized())
 
 ### Android: native SDK from `com.bidscube.sdk`
 
-- The **core** Bidscube Android AAR and Gradle dependencies are provided only by **`com.bidscube.sdk`**, not by `com.bidscube.levelplay`. Do not add a second copy of `bidscube-sdk-*.aar` from another path.
+- **Android:** `com.bidscube.levelplay` bundles **split** core AARs (**`sdk-lite-no-video`** / **`sdk-full-video`**) and injects Gradle via **`BidscubeLevelPlayAndroidGradlePostprocessor`**. Do not add a second `implementation` for the same core from another path.
 - Follow the core package README for **Minimum API Level**, ProGuard, and resolver steps.
 - **LevelPlay**: custom adapter `.java` files reference **IronSource** types — add **`com.unity.services.levelplay`** (or your LevelPlay distribution). See `Documentation~/LEVELPLAY.md` and `Documentation~/ANDROID_BUNDLED_SDK.md`.
 

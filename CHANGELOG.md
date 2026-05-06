@@ -1,3 +1,27 @@
+## [Unreleased]
+
+---
+
+## [1.0.5] - 2026-05-06
+
+### Changed
+
+- **Peer dependency:** **`com.bidscube.sdk` 1.2.9** (assembly **`BidscubeSDK.Android`**; Gradle patcher / **`BidscubeDefineApplicator`** fixes in core).
+- **Package / adapter version** **1.0.5** across UPM `package.json`, `BidscubeLevelPlayBridgeConstants.AdapterVersion`, Android `ADAPTER_VERSION` / `SDK_VERSION`, iOS `kBidscubeLP_*` strings.
+
+---
+
+### Added
+
+- **Android:** Bundled **`bidscube-sdk-lite-no-video-1.2.4.aar`** (and optional **`bidscube-sdk-full-video-1.2.4.aar`** for **FullWithVideo**), plus **`BidscubeLevelPlayAndroidGradlePostprocessor`** using the shared **`BidscubeAndroidGradleProjectPatcher`** from **`com.bidscube.sdk` 1.2.8** (same **LiteNoVideo** / **FullWithVideo** behaviour as the AppLovin adapter, without injecting **`com.applovin:applovin-sdk`**).
+
+### Changed
+
+- **Peer dependency:** **`com.bidscube.sdk` 1.2.8** (align with core Unity SDK release).
+- **Package / adapter version** **1.0.4** across UPM `package.json`, `BidscubeLevelPlayBridgeConstants.AdapterVersion`, Android `ADAPTER_VERSION` / `SDK_VERSION`, iOS `kBidscubeLP_*` strings.
+
+---
+
 ## [1.0.3] - 2026-05-04
 
 ### Fixed

@@ -1,8 +1,50 @@
 # Releasing `com.bidscube.levelplay` (LevelPlay-SDK-for-BidsCube-Unity)
 
-## Hotfix: Release v1.0.3
+## Release v1.0.5
 
-**Do not move or rewrite the existing `v1.0.2` tag.** Publish **`v1.0.3`** as the hotfix.
+**Peer:** install **`com.bidscube.sdk` `v1.2.9`** first (this package declares **`dependencies` → `com.bidscube.sdk`: `1.2.9`**).
+
+1. From repo root:
+
+   ```bash
+   python3 -m json.tool package.json
+   ./tools/verify-release-ready.sh
+   ```
+
+2. Commit and tag:
+
+   ```bash
+   git add -A
+   git status
+   git commit -m "Release com.bidscube.levelplay 1.0.5"
+   git tag v1.0.5
+   git push origin main
+   git push origin v1.0.5
+   ```
+
+3. GitHub Actions builds the UPM ZIP on tag push; create/edit the **GitHub Release** and paste **`CHANGELOG`** section **`[1.0.5]`**.
+
+Current install URL:
+
+```json
+"com.bidscube.levelplay": "https://github.com/BidsCube/LevelPlay-SDK-for-BidsCube-Unity.git#v1.0.5"
+```
+
+---
+
+## Historical: Release v1.0.4
+
+**Peer:** **`com.bidscube.sdk` `v1.2.8`**.
+
+```json
+"com.bidscube.levelplay": "https://github.com/BidsCube/LevelPlay-SDK-for-BidsCube-Unity.git#v1.0.4"
+```
+
+---
+
+## Historical: Release v1.0.3
+
+**Do not move or rewrite the existing `v1.0.2` tag.** **`v1.0.3`** was the prior hotfix.
 
 Release **v1.0.3** steps:
 
@@ -38,7 +80,7 @@ Release **v1.0.3** steps:
    git push origin v1.0.3
    ```
 
-Current install URL:
+Historical install URL:
 
 ```json
 "com.bidscube.levelplay": "https://github.com/BidsCube/LevelPlay-SDK-for-BidsCube-Unity.git#v1.0.3"
@@ -54,39 +96,16 @@ Current install URL:
    ./tools/verify-release-ready.sh
    ```
 
-2. **Manual checks**
+2. **Commit** changes with a clear message (version bump, changelog, docs).
 
-   - `package.json`: valid JSON; `name` **com.bidscube.levelplay**; `version` **1.0.2**; `dependencies.com.bidscube.sdk` **1.2.5**; no `com.unity.services.levelplay` unless you intentionally want UPM to pull LevelPlay automatically.
-   - No **`bidscube-sdk-1.0.0.aar`** (or other duplicated core Bidscube AARs) under `Runtime/Plugins/Android` — core binaries come only from **`com.bidscube.sdk`**.
-   - Version **1.0.2** in:
-     - `Runtime/LevelPlay/BidscubeLevelPlayBridgeConstants.cs` → `AdapterVersion`
-     - `Runtime/Plugins/Android/.../BidscubeUnityCustomAdapter.java` → `ADAPTER_VERSION`, `SDK_VERSION`
-     - `Runtime/Plugins/iOS/BidscubeLevelPlayAdapterShared.h` → `kBidscubeLP_AdapterVersion`, `kBidscubeLP_NetworkSdkVersion`
-   - **`Editor/ISBidscubeCustomAdapterDependencies.xml`** present (or documented manual native integration in **`Documentation~/LEVELPLAY.md`**).
+3. **Tag** with `v` + semver matching `package.json` (no prerelease unless intentional).
 
-3. **Integration test** in **Unity-Test-App** (or your reference project): add packages by Git tag, resolve Android/iOS, confirm LevelPlay init and a load call through the custom adapter.
+4. **Push** branch and tag; confirm CI / GitHub Release assets if configured.
 
-4. **Create the tag** (after committing all release files):
+5. **`package.json`**: valid JSON; `name` **com.bidscube.levelplay**; `dependencies.com.bidscube.sdk` aligned with published core SDK.
 
-   ```bash
-   git add .
-   git commit -m "Release LevelPlay Unity adapter 1.0.2"
-   git tag v1.0.2
-   git push origin main
-   git push origin v1.0.2
-   ```
+6. **Version strings** (must match tag):
 
-Install URL (historical):
-
-```json
-"com.bidscube.levelplay": "https://github.com/BidsCube/LevelPlay-SDK-for-BidsCube-Unity.git#v1.0.2"
-```
-
----
-
-## Version ownership
-
-- **`com.bidscube.sdk`** owns core SDK semver and native Bidscube stack.
-- This repo tracks the **LevelPlay adapter / bridge** version (aligned with UPM `package.json` and native `ADAPTER_VERSION` / `kBidscubeLP_*`).
-
-Keep **`com.bidscube.sdk`** on a supported release (see that package’s README). Official LevelPlay remains an **external** dependency (**`com.unity.services.levelplay`** or your vendor distribution).
+   - `Runtime/LevelPlay/BidscubeLevelPlayBridgeConstants.cs` → `AdapterVersion`
+   - `Runtime/Plugins/Android/.../BidscubeUnityCustomAdapter.java` → `ADAPTER_VERSION`, `SDK_VERSION`
+   - `Runtime/Plugins/iOS/BidscubeLevelPlayAdapterShared.h` → `kBidscubeLP_AdapterVersion`, `kBidscubeLP_NetworkSdkVersion`
