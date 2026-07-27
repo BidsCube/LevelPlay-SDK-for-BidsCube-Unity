@@ -1,7 +1,7 @@
 //
 // BidscubeLevelPlayBridge.h
 // Unity C# ↔ native LevelPlay adapters. GameObject name: see BIDSCUBE_LP_UNITY_BRIDGE_GAME_OBJECT
-// in BidscubeLevelPlayAdapterShared.h. Adapter / network version: 1.0.5 (same header).
+// in BidscubeLevelPlayAdapterShared.h. Adapter / network version: 1.0.6 (same header).
 //
 
 #import <Foundation/Foundation.h>

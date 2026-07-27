@@ -4,9 +4,9 @@ This document is the contract for using Bidscube as a **custom network** in **Un
 
 ## Installation (order)
 
-1. Add **`com.bidscube.sdk`** (e.g. **v1.2.9** from Git) — core Bidscube Unity + native SDK (**required**).
+1. Add **`com.bidscube.sdk`** (e.g. **v1.2.16** from Git) — core Bidscube Unity + native SDK (**required**).
 2. Add **`com.unity.services.levelplay`** (or your LevelPlay distribution), version per Unity / IronSource guidance — **required** for mediation; **not** shipped by this package.
-3. Add **`com.bidscube.levelplay`** (**v1.0.5** tag recommended) — bridge + custom adapter sources (this repo).
+3. Add **`com.bidscube.levelplay`** (**v1.0.6** tag recommended) — bridge + custom adapter sources (this repo).
 4. **Android**: this adapter bundles **`bidscube-sdk-lite-no-video`** / **`bidscube-sdk-full-video`** and runs the same Gradle postprocessor as **`com.bidscube.applovin.max`** (without AppLovin SDK lines). See **`ANDROID_BUNDLED_SDK.md`**. Avoid a **second** core line in Custom Gradle.
 5. **iOS**: export to Xcode with LevelPlay (IronSource) linked; adapter sources under `Runtime/Plugins/iOS` compile with the app.
 
@@ -69,8 +69,20 @@ Aliases: `LoadImageAd` → `GetImageAdView`; `LoadNativeAd` → `GetNativeAdView
 
 ## Initialization order
 
-1. **C#** `BidscubeSDK.Initialize(...)` early in app lifetime.
-2. On **Android**, the bridge runs a background sync so **`com.bidscube.sdk.BidscubeSDK`** on the JVM matches the Unity configuration (`BidscubeLevelPlayAndroidInterop.SyncJavaBidscubeFromUnity`). **`BidscubeUnityCustomAdapter`** waits for Java init; it does **not** construct a parallel default config.
+1. **C#** `BidscubeSDK.Initialize(...)` early in app lifetime. Pass your app user id so SSP requests include query param **`user_id`** (used for postbacks):
+
+```csharp
+var config = new SDKConfig.Builder()
+    .EnableLogging(true)
+    .UserId(myAppUserId) // optional; omit when unknown
+    .Build();
+BidscubeSDK.Initialize(config);
+
+// Optional: update after login
+// BidscubeSDK.SetUserId(loggedInUserId);
+```
+
+2. On **Android**, the bridge runs a background sync so **`com.bidscube.sdk.BidscubeSDK`** on the JVM matches the Unity configuration (`BidscubeLevelPlayAndroidInterop.SyncJavaBidscubeFromUnity`), including **`userId`**. **`BidscubeUnityCustomAdapter`** waits for Java init; it does **not** construct a parallel default config.
 3. Initialize **LevelPlay** (IronSource) per vendor docs.
 4. Request ads **only through LevelPlay**; the custom adapter drives the bridge.
 
@@ -111,7 +123,7 @@ Native code invokes static methods on **`com.ironsource.adapters.custom.bidscube
 
 ## Version
 
-Adapter / bridge version **1.0.5** is defined in:
+Adapter / bridge version **1.0.6** is defined in:
 
 - `BidscubeLevelPlayBridgeConstants.AdapterVersion`
 - `BidscubeUnityCustomAdapter.ADAPTER_VERSION` / `SDK_VERSION`
@@ -120,4 +132,4 @@ Adapter / bridge version **1.0.5** is defined in:
 ## Further reading
 
 - **`README.md`** — package overview and `manifest.json` example.
-- **`RELEASE.md`** — tagging **v1.0.5**.
+- **`RELEASE.md`** — tagging **v1.0.6**.

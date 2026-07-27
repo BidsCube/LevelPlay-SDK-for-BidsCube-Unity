@@ -86,16 +86,20 @@ namespace BidscubeSDK
                     }
 
                     var app = activity.Call<AndroidJavaObject>("getApplicationContext");
+                    var cfg = TryGetUnitySdkConfiguration();
+                    var userId = ResolveUserId(cfg);
+
                     using (var sdk = new AndroidJavaClass(SdkClass))
                     {
                         if (sdk.CallStatic<bool>("isInitialized"))
                         {
                             CallJavaSetActivity(activity);
+                            // Prefer native setUserId when available (Android 1.2.8+ may only bake userId at init).
+                            TryNativeSetUserId(userId);
                             return;
                         }
                     }
 
-                    var cfg = TryGetUnitySdkConfiguration();
                     if (cfg == null)
                         return;
 
@@ -105,6 +109,7 @@ namespace BidscubeSDK
                         builder.Call<AndroidJavaObject>("enableDebugMode", cfg.EnableDebugMode);
                         builder.Call<AndroidJavaObject>("defaultAdTimeout", cfg.DefaultAdTimeoutMs);
                         builder.Call<AndroidJavaObject>("defaultAdPosition", MapAdPositionToJavaEnumName(cfg.DefaultAdPosition));
+                        TryApplyUserId(builder, userId);
 
                         using (var javaConfig = builder.Call<AndroidJavaObject>("build"))
                         {
@@ -203,6 +208,72 @@ namespace BidscubeSDK
             using (var sdk = new AndroidJavaClass(SdkClass))
             {
                 sdk.CallStatic("showVideoAd", placementId, callback);
+            }
+        }
+
+
+        static string ResolveUserId(SDKConfig cfg)
+        {
+            string userId = null;
+            if (cfg != null)
+            {
+                try
+                {
+                    userId = cfg.UserId;
+                }
+                catch
+                {
+                    // older com.bidscube.sdk without UserId
+                }
+            }
+            if (string.IsNullOrWhiteSpace(userId))
+            {
+                try
+                {
+                    var m = typeof(BidscubeSDK).GetMethod("GetUserId", BindingFlags.Public | BindingFlags.Static);
+                    userId = m?.Invoke(null, null) as string;
+                }
+                catch { /* ignore */ }
+            }
+            return string.IsNullOrWhiteSpace(userId) ? null : userId.Trim();
+        }
+
+        static void TryApplyUserId(AndroidJavaObject builder, string userId)
+        {
+            if (string.IsNullOrWhiteSpace(userId))
+                return;
+            foreach (var method in new[] { "userId", "setUserId" })
+            {
+                try
+                {
+                    builder.Call<AndroidJavaObject>(method, userId);
+                    return;
+                }
+                catch
+                {
+                    // try next name
+                }
+            }
+            Logger.Warning("[BidscubeLevelPlay] native SDKConfig.Builder has no userId setter; upgrade bundled Android AAR for user_id postbacks.");
+        }
+
+        static void TryNativeSetUserId(string userId)
+        {
+            if (string.IsNullOrWhiteSpace(userId))
+                return;
+            try
+            {
+                using (var sdk = new AndroidJavaClass(SdkClass))
+                {
+                    if (!sdk.CallStatic<bool>("isInitialized"))
+                        return;
+                    sdk.CallStatic("setUserId", userId);
+                }
+            }
+            catch (Exception e)
+            {
+                // Android 1.2.8 ships userId on Builder only; setUserId may be absent.
+                Logger.Info($"[BidscubeLevelPlay] native setUserId skipped: {e.Message}");
             }
         }
 

@@ -81,10 +81,14 @@ public class GameManager : MonoBehaviour
             .DefaultAdTimeout(30000)                  // 30 second timeout
             .DefaultAdPosition(AdPosition.Unknown)    // Default position (centered)
             .BaseURL("https://ssp-bcc-ads.com/sdk")  // Base URL for ad requests
+            .UserId("your-app-user-id")              // Sent as user_id for SSP postbacks
             .Build();
 
         // Initialize with configuration
         BidscubeSDK.BidscubeSDK.Initialize(config);
+
+        // Optional: update after login
+        // BidscubeSDK.BidscubeSDK.SetUserId(loggedInUserId);
     }
 }
 ```
@@ -119,6 +123,7 @@ The `SDKConfig` class allows you to configure various aspects of the SDK:
 | `DefaultAdTimeout` | `int` | `30000` | Default ad loading timeout in milliseconds |
 | `DefaultAdPosition` | `AdPosition` | `Unknown` | Default ad position (centered) |
 | `BaseURL` | `string` | `https://ssp-bcc-ads.com/sdk` | Base URL for ad requests |
+| `UserId` | `string` | `null` | Integrator user id; sent as query `user_id` on every ad request for SSP postbacks. Can also be set/updated via `BidscubeSDK.SetUserId(...)` after init. |
 
 ### Configuration Builder Pattern
 

@@ -1,8 +1,8 @@
 # Releasing `com.bidscube.levelplay` (LevelPlay-SDK-for-BidsCube-Unity)
 
-## Release v1.0.5
+## Release v1.0.6
 
-**Peer:** install **`com.bidscube.sdk` `v1.2.9`** first (this package declares **`dependencies` → `com.bidscube.sdk`: `1.2.9`**).
+**Peer:** install **`com.bidscube.sdk` `v1.2.16`** first (this package declares **`dependencies` → `com.bidscube.sdk`: `1.2.16`**).
 
 1. From repo root:
 
@@ -16,18 +16,18 @@
    ```bash
    git add -A
    git status
-   git commit -m "Release com.bidscube.levelplay 1.0.5"
-   git tag v1.0.5
+   git commit -m "Release com.bidscube.levelplay 1.0.6"
+   git tag v1.0.6
    git push origin main
-   git push origin v1.0.5
+   git push origin v1.0.6
    ```
 
-3. GitHub Actions builds the UPM ZIP on tag push; create/edit the **GitHub Release** and paste **`CHANGELOG`** section **`[1.0.5]`**.
+3. GitHub Actions builds the UPM ZIP on tag push; create/edit the **GitHub Release** and paste **`CHANGELOG`** section **`[1.0.6]`**.
 
 Current install URL:
 
 ```json
-"com.bidscube.levelplay": "https://github.com/BidsCube/LevelPlay-SDK-for-BidsCube-Unity.git#v1.0.5"
+"com.bidscube.levelplay": "https://github.com/BidsCube/LevelPlay-SDK-for-BidsCube-Unity.git#v1.0.6"
 ```
 
 ---

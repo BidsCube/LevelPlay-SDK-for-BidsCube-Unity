@@ -2,6 +2,20 @@
 
 ---
 
+## [1.0.6] - 2026-07-27
+
+### Added
+
+- Forward publisher **`SDKConfig.UserId`** / **`BidscubeSDK.GetUserId()`** into native Android `SDKConfig.Builder.userId` during LevelPlay Java sync (SSP query param `user_id` for postback).
+- Bundled native AARs refreshed with Bidscube Android **1.2.8** (`userId` / `user_id` on ad requests).
+
+### Changed
+
+- Package / adapter version **1.0.6**.
+- **Peer dependency:** **`com.bidscube.sdk` 1.2.16** (C# `UserId` / `SetUserId` / `GetUserId` and native sync).
+
+---
+
 ## [1.0.5] - 2026-05-06
 
 ### Changed

@@ -12,8 +12,8 @@ python3 -m json.tool package.json >/dev/null || fail "package.json must be valid
 py_pkg() { python3 -c "import json; d=json.load(open('package.json')); print(d$1)"; }
 
 [[ "$(py_pkg "['name']")" == "com.bidscube.levelplay" ]] || fail "package name must be com.bidscube.levelplay"
-[[ "$(py_pkg "['version']")" == "1.0.5" ]] || fail "package version must be 1.0.5"
-[[ "$(py_pkg "['dependencies']['com.bidscube.sdk']")" == "1.2.9" ]] || fail "com.bidscube.sdk dependency must be 1.2.9"
+[[ "$(py_pkg "['version']")" == "1.0.6" ]] || fail "package version must be 1.0.6"
+[[ "$(py_pkg "['dependencies']['com.bidscube.sdk']")" == "1.2.16" ]] || fail "com.bidscube.sdk dependency must be 1.2.16"
 
 [[ -s Editor/ISBidscubeCustomAdapterDependencies.xml ]] || fail "Editor/ISBidscubeCustomAdapterDependencies.xml must exist and not be empty"
 
@@ -47,17 +47,19 @@ for p in Library Temp Logs UserSettings; do
   fi
 done
 
-grep -q 'v1\.0\.5' README.md || fail "README must mention v1.0.5"
-grep -q '\[1\.0\.5\]' CHANGELOG.md || fail "CHANGELOG must mention [1.0.5]"
-grep -q 'v1\.0\.5' RELEASE.md || fail "RELEASE.md must mention v1.0.5"
+grep -q 'v1\.0\.6' README.md || fail "README must mention v1.0.6"
+grep -q '\[1\.0\.6\]' CHANGELOG.md || fail "CHANGELOG must mention [1.0.6]"
+grep -q 'v1\.0\.6' RELEASE.md || fail "RELEASE.md must mention v1.0.6"
+grep -q 'NativeAndroidBidscubeSdkVersion = "1.2.8"' Runtime/LevelPlay/LevelPlayAdapterPackageInfo.cs || fail "NativeAndroidBidscubeSdkVersion must be 1.2.8"
+grep -q 'UserId\|user_id' Documentation~/LEVELPLAY.md || fail "LEVELPLAY.md must document user_id"
 
 [[ -s RELEASE.md ]] || fail "RELEASE.md must not be empty"
 
-grep -q 'public const string AdapterVersion = "1.0.5";' Runtime/LevelPlay/BidscubeLevelPlayBridgeConstants.cs || fail 'AdapterVersion must be "1.0.5"'
-grep -q 'ADAPTER_VERSION = "1.0.5";' Runtime/Plugins/Android/com/ironsource/adapters/custom/bidscube/BidscubeUnityCustomAdapter.java || fail 'Android ADAPTER_VERSION must be 1.0.5'
-grep -q 'SDK_VERSION = "1.0.5";' Runtime/Plugins/Android/com/ironsource/adapters/custom/bidscube/BidscubeUnityCustomAdapter.java || fail 'Android SDK_VERSION must be 1.0.5'
-grep -q 'kBidscubeLP_AdapterVersion = @"1.0.5";' Runtime/Plugins/iOS/BidscubeLevelPlayAdapterShared.h || fail 'iOS kBidscubeLP_AdapterVersion must be 1.0.5'
-grep -q 'kBidscubeLP_NetworkSdkVersion = @"1.0.5";' Runtime/Plugins/iOS/BidscubeLevelPlayAdapterShared.h || fail 'iOS kBidscubeLP_NetworkSdkVersion must be 1.0.5'
+grep -q 'public const string AdapterVersion = "1.0.6";' Runtime/LevelPlay/BidscubeLevelPlayBridgeConstants.cs || fail 'AdapterVersion must be "1.0.6"'
+grep -q 'ADAPTER_VERSION = "1.0.6";' Runtime/Plugins/Android/com/ironsource/adapters/custom/bidscube/BidscubeUnityCustomAdapter.java || fail 'Android ADAPTER_VERSION must be 1.0.6'
+grep -q 'SDK_VERSION = "1.0.6";' Runtime/Plugins/Android/com/ironsource/adapters/custom/bidscube/BidscubeUnityCustomAdapter.java || fail 'Android SDK_VERSION must be 1.0.6'
+grep -q 'kBidscubeLP_AdapterVersion = @"1.0.6";' Runtime/Plugins/iOS/BidscubeLevelPlayAdapterShared.h || fail 'iOS kBidscubeLP_AdapterVersion must be 1.0.6'
+grep -q 'kBidscubeLP_NetworkSdkVersion = @"1.0.6";' Runtime/Plugins/iOS/BidscubeLevelPlayAdapterShared.h || fail 'iOS kBidscubeLP_NetworkSdkVersion must be 1.0.6'
 
 grep -qi 'applovin' package.json && fail "package.json must not reference AppLovin"
 grep -qi 'Adapter for AppLovin' package.json 2>/dev/null && fail 'package.json must not claim "Adapter for AppLovin SDK"'
