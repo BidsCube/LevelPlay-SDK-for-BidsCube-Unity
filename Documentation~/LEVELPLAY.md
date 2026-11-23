@@ -4,10 +4,10 @@ This document is the contract for using Bidscube as a **custom network** in **Un
 
 ## Installation (order)
 
-1. Add **`com.bidscube.sdk`** (e.g. **v1.2.16** from Git) — core Bidscube Unity + native SDK (**required**).
+1. Add **`com.bidscube.sdk`** (**v1.2.18** from [bidscube-sdk-unity](https://github.com/BidsCube/bidscube-sdk-unity)) — core Bidscube Unity runtime (**required**). Creatives, OpenRTB response helpers, and Android export settings live there.
 2. Add **`com.unity.services.levelplay`** (or your LevelPlay distribution), version per Unity / IronSource guidance — **required** for mediation; **not** shipped by this package.
-3. Add **`com.bidscube.levelplay`** (**v1.0.6** tag recommended) — bridge + custom adapter sources (this repo).
-4. **Android**: this adapter bundles **`bidscube-sdk-lite-no-video`** / **`bidscube-sdk-full-video`** and runs the same Gradle postprocessor as **`com.bidscube.applovin.max`** (without AppLovin SDK lines). See **`ANDROID_BUNDLED_SDK.md`**. Avoid a **second** core line in Custom Gradle.
+3. Add **`com.bidscube.levelplay`** (**v1.0.7** tag recommended) — LevelPlay bridge + custom adapter sources (this repo).
+4. **Android**: this adapter bundles four **`bidscube-sdk-*-1.2.20.aar`** flavors and uses core’s **`BidscubeAndroidGradleProjectPatcher`** (without AppLovin SDK lines). See **`ANDROID_BUNDLED_SDK.md`**. Avoid a **second** core line in Custom Gradle.
 5. **iOS**: export to Xcode with LevelPlay (IronSource) linked; adapter sources under `Runtime/Plugins/iOS` compile with the app.
 
 Then configure the Bidscube network in the LevelPlay dashboard (`placementId` in ad data).
@@ -92,8 +92,10 @@ BidscubeSDK.Initialize(config);
 |--------|---------------------|
 | **Banner / image** | `GetImageAdView` → ADM → WebView / banner view in adapter |
 | **Interstitial** | `LoadInterstitialAd` / `ShowImageAd` |
-| **Rewarded / video** | `LoadVideoAd` / `ShowVideoAd` |
+| **Rewarded / video** | `LoadVideoAd` / `ShowVideoAd` (iOS / C# path uses **`ShowRewardedVideoAd`** from core) |
 | **Native** | `GetNativeAdView` returns JSON for the native path; Android `BidscubeLevelPlayBridge` native callbacks for native are reserved until a full native→Unity native adapter is wired |
+
+**TV:** interstitial + rewarded video on **Android TV** (native AAR + Leanback) and **Apple TV** (direct Unity `VideoAdView` + `BidscubeTvRemoteDriver`). See **`Documentation~/TV.md`**.
 
 ## Callback mapping (bridge → LevelPlay listeners)
 
@@ -123,7 +125,7 @@ Native code invokes static methods on **`com.ironsource.adapters.custom.bidscube
 
 ## Version
 
-Adapter / bridge version **1.0.6** is defined in:
+Adapter / bridge version **1.0.7** is defined in:
 
 - `BidscubeLevelPlayBridgeConstants.AdapterVersion`
 - `BidscubeUnityCustomAdapter.ADAPTER_VERSION` / `SDK_VERSION`
@@ -132,4 +134,4 @@ Adapter / bridge version **1.0.6** is defined in:
 ## Further reading
 
 - **`README.md`** — package overview and `manifest.json` example.
-- **`RELEASE.md`** — tagging **v1.0.6**.
+- **`RELEASE.md`** — tagging **v1.0.7**.

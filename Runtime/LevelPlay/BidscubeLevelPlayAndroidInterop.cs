@@ -109,7 +109,7 @@ namespace BidscubeSDK
                         builder.Call<AndroidJavaObject>("enableDebugMode", cfg.EnableDebugMode);
                         builder.Call<AndroidJavaObject>("defaultAdTimeout", cfg.DefaultAdTimeoutMs);
                         builder.Call<AndroidJavaObject>("defaultAdPosition", MapAdPositionToJavaEnumName(cfg.DefaultAdPosition));
-                        TryApplyUserId(builder, userId);
+                        TryApplyOptionalBuilderMethods(builder, cfg, userId);
 
                         using (var javaConfig = builder.Call<AndroidJavaObject>("build"))
                         {
@@ -238,23 +238,77 @@ namespace BidscubeSDK
             return string.IsNullOrWhiteSpace(userId) ? null : userId.Trim();
         }
 
-        static void TryApplyUserId(AndroidJavaObject builder, string userId)
+        /// <summary>Parity with core <c>BidscubeAndroidSdkInterop</c>: baseURL, autoClose, userId (best-effort aliases).</summary>
+        static void TryApplyOptionalBuilderMethods(AndroidJavaObject builder, SDKConfig cfg, string userId)
         {
+            try
+            {
+                var baseUrl = cfg.BaseURL?.Trim();
+                if (!string.IsNullOrEmpty(baseUrl) &&
+                    !TryInvokeBuilderReturnsBuilder(builder, new[] { "baseURL", "setBaseUrl", "setBaseURL" }, baseUrl))
+                {
+                    Logger.Warning("[BidscubeLevelPlay] SDKConfig.Builder has no baseURL setter on this native AAR.");
+                }
+            }
+            catch
+            {
+                // older SDKConfig without BaseURL
+            }
+
+            try
+            {
+                if (!TryInvokeBuilderReturnsBuilder(builder, new[] { "autoClose" }, cfg.AutoClose))
+                {
+                    Logger.Warning("[BidscubeLevelPlay] SDKConfig.Builder has no autoClose setter; upgrade native AAR for fullscreen autoClose.");
+                }
+            }
+            catch
+            {
+                // older SDKConfig without AutoClose
+            }
+
             if (string.IsNullOrWhiteSpace(userId))
                 return;
-            foreach (var method in new[] { "userId", "setUserId" })
+            if (!TryInvokeBuilderReturnsBuilder(builder, new[] { "userId", "setUserId" }, userId.Trim()))
+            {
+                Logger.Warning("[BidscubeLevelPlay] native SDKConfig.Builder has no userId setter; upgrade bundled Android AAR for user_id postbacks.");
+            }
+        }
+
+        static bool TryInvokeBuilderReturnsBuilder(AndroidJavaObject builder, string[] methodNames, string arg)
+        {
+            foreach (var name in methodNames)
             {
                 try
                 {
-                    builder.Call<AndroidJavaObject>(method, userId);
-                    return;
+                    builder.Call(name, arg);
+                    return true;
                 }
                 catch
                 {
-                    // try next name
+                    // try next
                 }
             }
-            Logger.Warning("[BidscubeLevelPlay] native SDKConfig.Builder has no userId setter; upgrade bundled Android AAR for user_id postbacks.");
+
+            return false;
+        }
+
+        static bool TryInvokeBuilderReturnsBuilder(AndroidJavaObject builder, string[] methodNames, bool arg)
+        {
+            foreach (var name in methodNames)
+            {
+                try
+                {
+                    builder.Call(name, arg);
+                    return true;
+                }
+                catch
+                {
+                    // try next
+                }
+            }
+
+            return false;
         }
 
         static void TryNativeSetUserId(string userId)

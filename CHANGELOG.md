@@ -2,6 +2,27 @@
 
 ---
 
+## [1.0.7] - 2026-11-16
+
+### Added
+
+- **Android TV / Apple TV:** `BidscubeTvPlatform`, `BidscubeTvVideoBackPolicy`, `BidscubeTvRemoteDriver`, `BidscubeMenuInput`; `AndroidManifest.xml` merges leanback/touchscreen as optional. Docs: `Documentation~/TV.md`.
+
+### Changed
+
+- **Peer dependency:** **`com.bidscube.sdk` 1.2.18** (aligned with [bidscube-sdk-unity](https://github.com/BidsCube/bidscube-sdk-unity) core — OpenRTB response helpers, video policies, Android feature-set tooling).
+- Bundled native Android core AARs **1.2.20** with **four** flavors: lite-no-video, webview-video, legacy-media-video, full-video (same matrix as core `BidscubeAndroidFeatureSet` / AppLovin companion packaging).
+- **`BidscubeLevelPlayAndroidGradlePostprocessor`** passes all four AAR names into shared **`BidscubeAndroidGradleProjectPatcher`**; adds Material Components when missing for AAR resource linking.
+- **`BidscubeLevelPlayAndroidInterop`**: forwards **`BaseURL`** and **`AutoClose`** to native Java `SDKConfig.Builder` (parity with core Android sync).
+- iOS / non-Android video show path uses **`BidscubeSDK.ShowRewardedVideoAd`** for LevelPlay rewarded placements.
+- Package / adapter version **1.0.7**.
+
+### Docs
+
+- README clarifies architecture: this package is the **LevelPlay mediation layer**; creatives/runtime live in `com.bidscube.sdk`.
+
+---
+
 ## [1.0.6] - 2026-07-27
 
 ### Added

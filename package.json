@@ -1,8 +1,8 @@
 {
   "name": "com.bidscube.levelplay",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "displayName": "Bidscube LevelPlay Adapter",
-  "description": "Bidscube custom adapter bridge for Unity LevelPlay mediation. Companion package for com.bidscube.sdk. Does not include the official Unity LevelPlay SDK.",
+  "description": "Bidscube custom adapter bridge for Unity LevelPlay mediation. Companion package for com.bidscube.sdk (peer). Does not include the official Unity LevelPlay SDK.",
   "unity": "2020.3",
   "keywords": [
     "advertising",
@@ -18,6 +18,6 @@
     "url": "https://bidscube.com"
   },
   "dependencies": {
-    "com.bidscube.sdk": "1.2.16"
+    "com.bidscube.sdk": "1.2.18"
   }
 }

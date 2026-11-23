@@ -254,7 +254,8 @@ namespace BidscubeSDK
             RetainAndroidProxy("vshow:" + placementId, vshow);
             BidscubeLevelPlayAndroidInterop.NativeShowVideoAd(placementId, vshow);
 #else
-            BidscubeSDK.ShowVideoAd(placementId, new LevelPlayVideoCallback(placementId));
+            // Rewarded LevelPlay placements map to core rewarded API (com.bidscube.sdk ≥ 1.2.x).
+            BidscubeSDK.ShowRewardedVideoAd(placementId, new LevelPlayVideoCallback(placementId));
 #endif
         }
 
