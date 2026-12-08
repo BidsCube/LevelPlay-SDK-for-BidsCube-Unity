@@ -2,6 +2,31 @@
 
 ---
 
+## [1.2.13] - 2026-12-09
+
+### Added
+
+- **Tests/Editor:** NUnit EditMode coverage for `package.json` keys, EDM4U `Dependencies.xml` validity, ProGuard keep rules, bundled AAR hygiene, and `BidscubeTvVideoBackPolicy`.
+- **Android:** `Runtime/Plugins/Android/proguard-user.txt` with targeted LevelPlay `BidscubeUnityCustom*` keep rules; Gradle postprocessor injects them into `unityLibrary` for R8.
+- **iOS:** `BidscubeLevelPlayIosSkAdNetworkPostProcess` merges IronSource / LevelPlay `SKAdNetworkItems` without duplicates (`PrivacyInfo.xcprivacy` remains in peer `com.bidscube.sdk`).
+
+### Changed
+
+- Minimum Unity **`2022.3`** (aligned with peer `com.bidscube.sdk` and AppLovin companion).
+- **`Editor/ISBidscubeCustomAdapterDependencies.xml`:** documents why Unity-bridge adapters stay source-based and reserves future Unity-flavored Maven/CocoaPods pins.
+- README compatibility matrix: UPM ↔ LevelPlay ↔ Android/iOS native adapters ↔ core SDK / AAR pins.
+- Package / adapter version **1.2.13** (aligned with native LevelPlay Android adapter train).
+
+### Removed
+
+- Duplicate iOS **`WebView.mm`** / **`WebViewWithUIWebView.mm`** (owned by peer `com.bidscube.sdk`).
+
+### Notes
+
+- Bundled core AARs **1.2.20** remain local (PluginImporter off + feature-set copy) until EDM4U can select a single Maven flavor at export. Native `levelplay-bidscube-adapter` / `LevelPlayMediationBidscubeAdapter` must not replace Unity bridge sources.
+
+---
+
 ## [1.0.7] - 2026-11-16
 
 ### Added

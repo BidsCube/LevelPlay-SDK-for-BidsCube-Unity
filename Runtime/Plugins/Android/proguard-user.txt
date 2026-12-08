@@ -1,0 +1,15 @@
+# LevelPlay instantiates Unity custom adapters by reflection.
+# Keep only the public entry types and NetworkSettings constructors.
+# Do not add package-wide keep rules for the entire Bidscube namespace.
+-keep class com.ironsource.adapters.custom.bidscube.BidscubeUnityCustomAdapter {
+    public <init>(com.ironsource.mediationsdk.model.NetworkSettings);
+}
+-keep class com.ironsource.adapters.custom.bidscube.BidscubeUnityCustomBanner {
+    public <init>(com.ironsource.mediationsdk.model.NetworkSettings);
+}
+-keep class com.ironsource.adapters.custom.bidscube.BidscubeUnityCustomInterstitial {
+    public <init>(com.ironsource.mediationsdk.model.NetworkSettings);
+}
+-keep class com.ironsource.adapters.custom.bidscube.BidscubeUnityCustomRewardedVideo {
+    public <init>(com.ironsource.mediationsdk.model.NetworkSettings);
+}

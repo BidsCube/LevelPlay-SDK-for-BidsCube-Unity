@@ -29,6 +29,7 @@ namespace BidscubeSDK.LevelPlay.Editor.Android
                     LevelPlayAdapterPackageInfo.NativeAndroidBundledCoreAarLegacyMediaVideoFileName,
                     LevelPlayAdapterPackageInfo.NativeAndroidBundledCoreAarFullFileName));
             EnsureMaterialComponents(path);
+            EnsureLevelPlayAdapterProguardRules(path);
         }
 
         /// <summary>
@@ -81,6 +82,124 @@ namespace BidscubeSDK.LevelPlay.Editor.Android
                 return nested;
 
             return File.Exists(direct) ? direct : null;
+        }
+
+        /// <summary>
+        /// Appends targeted LevelPlay CustomAdapter keep rules into unityLibrary so R8
+        /// cannot strip reflection entry points (no broad <c>com.bidscube.**</c> keep).
+        /// </summary>
+        static void EnsureLevelPlayAdapterProguardRules(string pathFromUnity)
+        {
+            const string marker = "BidscubeUnityCustomAdapter";
+            var unityLibrary = ResolveUnityLibraryRoot(pathFromUnity);
+            if (string.IsNullOrEmpty(unityLibrary))
+                return;
+
+            var dest = Path.Combine(unityLibrary, "proguard-bidscube-levelplay.txt");
+            try
+            {
+                var rules = LoadPackageProguardUserTxt();
+                if (string.IsNullOrEmpty(rules))
+                    return;
+
+                if (File.Exists(dest) && File.ReadAllText(dest).IndexOf(marker, StringComparison.Ordinal) >= 0)
+                    return;
+
+                File.WriteAllText(dest, rules);
+                AppendProguardFileReference(ResolveUnityLibraryGradle(pathFromUnity), "proguard-bidscube-levelplay.txt");
+                UnityEngine.Debug.Log("[Bidscube LevelPlay] Wrote LevelPlay adapter ProGuard keep rules for R8.");
+            }
+            catch (Exception e)
+            {
+                UnityEngine.Debug.LogWarning("[Bidscube LevelPlay] Could not inject ProGuard rules: " + e.Message);
+            }
+        }
+
+        static string ResolveUnityLibraryRoot(string pathFromUnity)
+        {
+            if (string.IsNullOrEmpty(pathFromUnity))
+                return null;
+
+            var normalized = pathFromUnity.Replace('\\', '/');
+            if (normalized.EndsWith("unityLibrary", StringComparison.OrdinalIgnoreCase))
+                return pathFromUnity;
+
+            var nested = Path.Combine(pathFromUnity, "unityLibrary");
+            return Directory.Exists(nested) ? nested : null;
+        }
+
+        static string LoadPackageProguardUserTxt()
+        {
+            try
+            {
+                var packageInfo = UnityEditor.PackageManager.PackageInfo.FindForAssembly(
+                    typeof(LevelPlayAdapterPackageInfo).Assembly);
+                if (packageInfo != null && !string.IsNullOrEmpty(packageInfo.resolvedPath))
+                {
+                    var candidate = Path.Combine(
+                        packageInfo.resolvedPath, "Runtime", "Plugins", "Android", "proguard-user.txt");
+                    if (File.Exists(candidate))
+                        return File.ReadAllText(candidate);
+                }
+            }
+            catch
+            {
+                // package lookup optional outside UPM
+            }
+
+            // Fallback keep rules (must stay in sync with Runtime/Plugins/Android/proguard-user.txt).
+            return
+                "# LevelPlay Unity CustomAdapter reflection entry points\n" +
+                "-keep class com.ironsource.adapters.custom.bidscube.BidscubeUnityCustomAdapter {\n" +
+                "    public <init>(com.ironsource.mediationsdk.model.NetworkSettings);\n" +
+                "}\n" +
+                "-keep class com.ironsource.adapters.custom.bidscube.BidscubeUnityCustomBanner {\n" +
+                "    public <init>(com.ironsource.mediationsdk.model.NetworkSettings);\n" +
+                "}\n" +
+                "-keep class com.ironsource.adapters.custom.bidscube.BidscubeUnityCustomInterstitial {\n" +
+                "    public <init>(com.ironsource.mediationsdk.model.NetworkSettings);\n" +
+                "}\n" +
+                "-keep class com.ironsource.adapters.custom.bidscube.BidscubeUnityCustomRewardedVideo {\n" +
+                "    public <init>(com.ironsource.mediationsdk.model.NetworkSettings);\n" +
+                "}\n";
+        }
+
+        static void AppendProguardFileReference(string gradlePath, string relativeProguardFile)
+        {
+            if (string.IsNullOrEmpty(gradlePath) || !File.Exists(gradlePath))
+                return;
+
+            var content = File.ReadAllText(gradlePath);
+            if (content.IndexOf(relativeProguardFile, StringComparison.Ordinal) >= 0)
+                return;
+
+            // Unity exports vary; prefer consumerProguardFiles when present, else proguardFiles.
+            const string consumerNeedle = "consumerProguardFiles";
+            var consumerIdx = content.IndexOf(consumerNeedle, StringComparison.Ordinal);
+            if (consumerIdx >= 0)
+            {
+                var open = content.IndexOf('\'', consumerIdx);
+                if (open < 0)
+                    open = content.IndexOf('"', consumerIdx);
+                if (open > 0)
+                {
+                    content = content.Insert(open + 1, relativeProguardFile + "', '");
+                    File.WriteAllText(gradlePath, content);
+                    return;
+                }
+            }
+
+            const string proguardNeedle = "proguardFiles";
+            var idx = content.IndexOf(proguardNeedle, StringComparison.Ordinal);
+            if (idx < 0)
+                return;
+
+            var paren = content.IndexOf('(', idx);
+            if (paren < 0)
+                return;
+
+            content = content.Insert(paren + 1, " '" + relativeProguardFile + "',");
+            File.WriteAllText(gradlePath, content);
         }
     }
 }

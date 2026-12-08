@@ -1,5 +1,7 @@
 # Android: bundled Bidscube core AARs (`com.bidscube.levelplay`)
 
+> **Why local AARs (not EDM4U yet):** feature-set selection (Lite / WebView / LegacyMedia / Full) happens at Gradle export via **`BidscubeAndroidExportSettings`**. EDM4U would pull a fixed Maven coordinate for every build and cannot pick one of four flavors. Keep PluginImporter **Android disabled** and let the postprocessor copy exactly one AAR. When a Unity-flavored, feature-set-aware Maven resolution exists, migrate pins into `Editor/ISBidscubeCustomAdapterDependencies.xml` and remove the bundled copies.
+
 This LevelPlay companion package ships the same **four** Bidscube Android core flavor AARs expected by **`com.bidscube.sdk`** (`BidscubeAndroidFeatureSet` + `BidscubeAndroidGradleProjectPatcher`):
 
 | Mode | File | Notes |
@@ -27,3 +29,5 @@ It may add **`com.google.android.material:material`** when missing so AAR resour
 **Peer:** install **`com.bidscube.sdk` 1.2.18** first.
 
 Publisher **`SDKConfig.UserId`** / **`BidscubeSDK.SetUserId`** is forwarded into native Java init by **`BidscubeLevelPlayAndroidInterop`** (and by core’s own Android sync on `Initialize`).
+
+**R8 / ProGuard:** `Runtime/Plugins/Android/proguard-user.txt` keeps only LevelPlay reflection entry points (`BidscubeUnityCustom*`). The Gradle postprocessor writes `proguard-bidscube-levelplay.txt` into `unityLibrary` — no broad `-keep class com.bidscube.**`.

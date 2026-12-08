@@ -4,7 +4,7 @@ namespace BidscubeSDK
     public static class BidscubeLevelPlayBridgeConstants
     {
         /// <summary>Reported to LevelPlay custom adapter dashboards where applicable.</summary>
-        public const string AdapterVersion = "1.0.7";
+        public const string AdapterVersion = "1.2.13";
 
         /// <summary>
         /// GameObject name for <c>UnitySendMessage</c> from native LevelPlay adapters.

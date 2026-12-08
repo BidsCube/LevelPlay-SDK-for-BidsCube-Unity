@@ -4,15 +4,15 @@ This document is the contract for using Bidscube as a **custom network** in **Un
 
 ## Installation (order)
 
-1. Add **`com.bidscube.sdk`** (**v1.2.18** from [bidscube-sdk-unity](https://github.com/BidsCube/bidscube-sdk-unity)) — core Bidscube Unity runtime (**required**). Creatives, OpenRTB response helpers, and Android export settings live there.
+1. Add **`com.bidscube.sdk`** (**v1.2.18** from [bidscube-sdk-unity](https://github.com/BidsCube/bidscube-sdk-unity)) — core Bidscube Unity runtime (**required**, Unity **2022.3+**). Creatives, OpenRTB response helpers, Android export settings, and `PrivacyInfo.xcprivacy` live there.
 2. Add **`com.unity.services.levelplay`** (or your LevelPlay distribution), version per Unity / IronSource guidance — **required** for mediation; **not** shipped by this package.
-3. Add **`com.bidscube.levelplay`** (**v1.0.7** tag recommended) — LevelPlay bridge + custom adapter sources (this repo).
-4. **Android**: this adapter bundles four **`bidscube-sdk-*-1.2.20.aar`** flavors and uses core’s **`BidscubeAndroidGradleProjectPatcher`** (without AppLovin SDK lines). See **`ANDROID_BUNDLED_SDK.md`**. Avoid a **second** core line in Custom Gradle.
-5. **iOS**: export to Xcode with LevelPlay (IronSource) linked; adapter sources under `Runtime/Plugins/iOS` compile with the app.
+3. Add **`com.bidscube.levelplay`** (**v1.2.13** tag recommended) — LevelPlay bridge + Unity custom adapter sources (this repo).
+4. **Android**: this adapter bundles four **`bidscube-sdk-*-1.2.20.aar`** flavors and uses core’s **`BidscubeAndroidGradleProjectPatcher`** (without AppLovin SDK lines), plus targeted ProGuard keep rules for `BidscubeUnityCustom*`. See **`ANDROID_BUNDLED_SDK.md`**. Avoid a **second** core line in Custom Gradle.
+5. **iOS**: export to Xcode with LevelPlay (IronSource) linked; adapter sources under `Runtime/Plugins/iOS` compile with the app. This package merges LevelPlay SKAdNetwork IDs without duplicates.
 
 Then configure the Bidscube network in the LevelPlay dashboard (`placementId` in ad data).
 
-Optional: **`Editor/ISBidscubeCustomAdapterDependencies.xml`** holds comments only for future Maven / CocoaPods entries. Until native artifacts are published, integration is **source-based**.
+**EDM4U:** **`Editor/ISBidscubeCustomAdapterDependencies.xml`** documents reserved Unity-flavored Maven/CocoaPods pins. Active `androidPackages` / `iosPods` stay empty because Unity mediation uses **Unity-bridge** sources (`BidscubeUnityCustom*` / `ISBidscubeCustom*` + `UnitySendMessage`), which are not interchangeable with native-only `levelplay-bidscube-adapter` / `LevelPlayMediationBidscubeAdapter`.
 
 ## Required external packages (summary)
 
@@ -125,7 +125,7 @@ Native code invokes static methods on **`com.ironsource.adapters.custom.bidscube
 
 ## Version
 
-Adapter / bridge version **1.0.7** is defined in:
+Adapter / bridge version **1.2.13** is defined in:
 
 - `BidscubeLevelPlayBridgeConstants.AdapterVersion`
 - `BidscubeUnityCustomAdapter.ADAPTER_VERSION` / `SDK_VERSION`
@@ -134,4 +134,4 @@ Adapter / bridge version **1.0.7** is defined in:
 ## Further reading
 
 - **`README.md`** — package overview and `manifest.json` example.
-- **`RELEASE.md`** — tagging **v1.0.7**.
+- **`RELEASE.md`** — tagging **v1.2.13**.

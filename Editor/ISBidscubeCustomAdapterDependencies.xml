@@ -1,11 +1,51 @@
+<!--
+  EDM4U (External Dependency Manager for Unity) dependency descriptor for
+  com.bidscube.levelplay.
+
+  Unity LevelPlay custom adapters in this package are Unity-bridge sources
+  (BidscubeUnityCustom* / ISBidscubeCustom* + UnitySendMessage). They are NOT
+  interchangeable with the pure-native LevelPlay adapters:
+
+    Android Maven (native apps): com.bidscube:levelplay-bidscube-adapter
+    iOS CocoaPods (native apps): LevelPlayMediationBidscubeAdapter
+
+  Until a Unity-flavored Maven/CocoaPods artifact that preserves the C# bridge is
+  published, androidPackages / iosPods stay empty and Runtime/Plugins ships the
+  Unity adapter sources. Do not enable the native coordinates below for Unity
+  mediation — they call BidscubeSDK directly and skip BidscubeLevelPlayBridge.
+
+  Core Bidscube Android AARs remain bundled under Runtime/Plugins/Android/ with
+  PluginImporter Android disabled; BidscubeLevelPlayAndroidGradlePostprocessor
+  copies exactly one flavor (Lite / WebView / LegacyMedia / Full) into
+  unityLibrary/libs/. EDM4U cannot pick a single feature-set flavor at export
+  time, so those AARs are intentionally local until feature-set-aware resolution
+  exists. Target Maven pins when migrating (do not add all four at once):
+
+    com.bidscube:sdk-lite-no-video:1.2.20
+    com.bidscube:sdk-webview-video:1.2.20
+    com.bidscube:sdk-legacy-media-video:1.2.20
+    com.bidscube:sdk-full-video:1.2.20
+
+  Keep package.json, README.md, CHANGELOG.md, and LevelPlayAdapterPackageInfo
+  NativeAndroidBidscubeSdkVersion synchronized with any pin changes here.
+-->
 <dependencies>
   <androidPackages>
-    <!-- Source-based Android integration for now.
-         Add Maven coordinates here when the Bidscube LevelPlay native Android adapter is published. -->
+    <!-- Reserved: Unity-flavored LevelPlay adapter AAR when published.
+         Example (do not uncomment until Unity bridge artifact exists):
+    <androidPackage spec="com.bidscube:levelplay-bidscube-unity-adapter:1.2.13">
+      <repositories>
+        <repository>https://repo.maven.apache.org/maven2</repository>
+      </repositories>
+    </androidPackage>
+    -->
   </androidPackages>
 
   <iosPods>
-    <!-- Source-based iOS integration for now.
-         Add CocoaPods dependency here when the Bidscube LevelPlay native iOS adapter is published. -->
+    <!-- Reserved: Unity-flavored LevelPlay adapter pod when published.
+         Native-only pod LevelPlayMediationBidscubeAdapter must not replace
+         Runtime/Plugins/iOS bridge sources for Unity mediation.
+    <iosPod name="LevelPlayMediationBidscubeUnityAdapter" version="1.2.13" />
+    -->
   </iosPods>
 </dependencies>

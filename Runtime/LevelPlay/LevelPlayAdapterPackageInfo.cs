@@ -8,7 +8,7 @@ namespace BidscubeSDK
     /// </summary>
     public static class LevelPlayAdapterPackageInfo
     {
-        public const string UpmVersion = "1.0.7";
+        public const string UpmVersion = "1.2.13";
 
         /// <summary>Native Bidscube Android SDK semver for bundled core AARs (Gradle / Maven pin).</summary>
         public const string NativeAndroidBidscubeSdkVersion = "1.2.20";
